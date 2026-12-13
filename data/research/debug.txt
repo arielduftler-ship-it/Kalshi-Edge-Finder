@@ -1,5 +1,5 @@
-Research run at 2026-12-13T03:52:58.096091+00:00
-[nba] 1875 settled events listed, 1550 in lookback window, sampling 1550
+Research run at 2026-12-13T06:35:11.374266+00:00
+[nba] 1879 settled events listed, 1550 in lookback window, sampling 1550
 raw historical candle sample: yes_bid={'close': '0.7300', 'high': '0.7500', 'low': '0.7300', 'open': '0.7500'} yes_ask={'close': '0.7400', 'high': '0.7600', 'low': '0.7400', 'open': '0.7600'}
 [nba] 50/1550 events processed
 [nba] 100/1550 events processed
@@ -33,7 +33,7 @@ raw live candle sample: yes_bid={'close_dollars': '0.5200', 'high_dollars': '0.5
 [nba] 1450/1550 events processed
 [nba] 1500/1550 events processed
 [nba] 1550/1550 events processed
-[nhl] 2120 settled events listed, 1764 in lookback window, sampling 1764
+[nhl] 2123 settled events listed, 1764 in lookback window, sampling 1764
 [nhl] 50/1764 events processed
 [nhl] 100/1764 events processed
 [nhl] 150/1764 events processed
@@ -106,6 +106,7 @@ skipped nhl:start_time_espn_ambiguous: 2
 [pregame] hourly paths for 6950/6950 markets; 102 had no open_time or opened >30d early (window capped); 0 errors
 [pregame] games skipped open_prices_dont_sum_to_1: 12
 [pregame] games skipped open_quotes_too_far_apart: 344
+[espn] nba 401810164 summary error: HTTPSConnectionPool(host='site.api.espn.com', port=443): Read timed out. (read timeout=20)
 [espn] nba 401809980: 464 plays but only 0 with usable wallclock
 [espn] nba 401809981: 464 plays but only 0 with usable wallclock
 [espn] 500/3475 games
@@ -115,6 +116,6 @@ skipped nhl:start_time_espn_ambiguous: 2
 [espn] 2000/3475 games
 [espn] 2500/3475 games
 [espn] 3000/3475 games
-[espn] nba: games 1436, usable 1426, no_wallclock 9, no_plays 1
-[espn] nfl: games 397, usable 397
-[espn] nhl: games 1642, usable 1642
+[espn] nba: games 1436, fetch_error 1, usable 1425, clock_counts_down 1425, no_wallclock 9, no_plays 1
+[espn] nfl: games 397, usable 397, clock_counts_down 397
+[espn] nhl: games 1642, usable 1642, clock_counts_up 1642

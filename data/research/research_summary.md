@@ -1,6 +1,6 @@
 # In-game Kalshi price paths: dip and snap-back research
 
-Generated 2026-12-13 05:17 UTC. Sports: nba, nhl, nfl. Up to 2000 games per sport, lookback 450 days ending 2026-11-05, seed 42.
+Generated 2026-12-13 08:00 UTC. Sports: nba, nhl, nfl. Up to 2000 games per sport, lookback 450 days ending 2026-11-05, seed 42.
 
 In sections 1–8, "opening price" means the last quote before the game starts. Section 9 uses the true opening price, the first quote after the market opened.
 
@@ -340,19 +340,19 @@ Score and game clock from ESPN play-by-play, lined up with Kalshi prices using e
 
 | Sport | Checkpoint | Trailing by | Games | Avg trailing-team price | Win rate (95% CI) | Win rate − price (±1.96 SE) |
 |---|---|---|---|---|---|---|
-| nba | End of Q1 | 1–5 | 624 | 42.9% | 43.9% (40.1%–47.8%) | +1.0 pts (±3.6) |
+| nba | End of Q1 | 1–5 | 623 | 42.8% | 43.8% (40.0%–47.7%) | +1.0 pts (±3.6) |
 | nba | End of Q1 | 6–10 | 405 | 32.0% | 34.3% (29.9%–39.1%) | +2.3 pts (±4.2) |
 | nba | End of Q1 | 11–15 | 216 | 22.7% | 23.6% (18.4%–29.7%) | +0.9 pts (±5.2) |
 | nba | End of Q1 | 16+ | 86 | 13.2% | 12.8% (7.3%–21.5%) | -0.4 pts (±6.4) |
-| nba | Halftime | 1–5 | 435 | 42.2% | 43.0% (38.4%–47.7%) | +0.8 pts (±4.3) |
+| nba | Halftime | 1–5 | 434 | 42.2% | 43.1% (38.5%–47.8%) | +0.9 pts (±4.3) |
 | nba | Halftime | 6–10 | 416 | 27.9% | 26.7% (22.7%–31.1%) | -1.3 pts (±4.0) |
 | nba | Halftime | 11–15 | 231 | 17.4% | 16.0% (11.8%–21.3%) | -1.4 pts (±4.6) |
 | nba | Halftime | 16+ | 178 | 9.3% | 8.4% (5.2%–13.4%) | -0.8 pts (±3.9) |
 | nba | End of Q3 | 1–5 | 362 | 37.3% | 37.8% (33.0%–42.9%) | +0.5 pts (±4.7) |
-| nba | End of Q3 | 6–10 | 338 | 22.3% | 24.0% (19.7%–28.8%) | +1.7 pts (±4.4) |
+| nba | End of Q3 | 6–10 | 337 | 22.3% | 24.0% (19.8%–28.9%) | +1.8 pts (±4.4) |
 | nba | End of Q3 | 11–15 | 216 | 10.3% | 10.2% (6.8%–14.9%) | -0.1 pts (±4.0) |
 | nba | End of Q3 | 16+ | 93 | 5.5% | 2.2% (0.6%–7.5%) | -3.3 pts (±2.9) ⬇ |
-| nba | 5 min left | 1–5 | 347 | 34.3% | 31.7% (27.0%–36.8%) | -2.6 pts (±4.7) |
+| nba | 5 min left | 1–5 | 346 | 34.3% | 31.5% (26.8%–36.6%) | -2.8 pts (±4.7) |
 | nba | 5 min left | 6–10 | 284 | 12.9% | 15.1% (11.4%–19.8%) | +2.3 pts (±4.0) |
 | nba | 5 min left | 11–15 | 80 | 5.3% | 5.0% (2.0%–12.2%) | -0.3 pts (±4.8) |
 | nfl | End of Q1 | 1–3 | 87 | 42.6% | 34.5% (25.3%–44.9%) | -8.2 pts (±9.5) |
@@ -368,15 +368,14 @@ Score and game clock from ESPN play-by-play, lined up with Kalshi prices using e
 | nfl | 5 min left | 1–3 | 67 | 40.3% | 40.3% (29.4%–52.3%) | -0.0 pts (±11.6) |
 | nfl | 5 min left | 4–7 | 73 | 23.8% | 17.8% (10.7%–28.1%) | -6.0 pts (±8.2) |
 | nfl | 5 min left | 8–14 | 60 | 10.4% | 13.3% (6.9%–24.2%) | +2.9 pts (±8.1) |
-| nhl | End of 1st period | 1 | 568 | 49.5% | 23.4% (20.1%–27.1%) | -26.1 pts (±3.5) ⬇ |
-| nhl | End of 1st period | 2 | 377 | 47.7% | 8.8% (6.3%–12.0%) | -38.9 pts (±2.9) ⬇ |
-| nhl | End of 1st period | 3+ | 303 | 46.9% | 2.3% (1.1%–4.7%) | -44.5 pts (±2.0) ⬇ |
-| nhl | End of 2nd period | 1 | 302 | 44.3% | 0.0% (0.0%–1.3%) | -44.3 pts (±2.0) ⬇ |
-| nhl | End of 2nd period | 2 | 291 | 43.5% | 0.0% (0.0%–1.3%) | -43.5 pts (±2.2) ⬇ |
-| nhl | End of 2nd period | 3+ | 636 | 33.2% | 0.0% (-0.0%–0.6%) | -33.2 pts (±1.4) ⬇ |
-| nhl | 5 min left | 1 | 289 | 37.0% | 0.0% (0.0%–1.3%) | -37.0 pts (±2.5) ⬇ |
-| nhl | 5 min left | 2 | 284 | 30.0% | 0.0% (0.0%–1.3%) | -30.0 pts (±2.3) ⬇ |
-| nhl | 5 min left | 3+ | 458 | 18.9% | 0.0% (0.0%–0.8%) | -18.9 pts (±1.5) ⬇ |
+| nhl | End of 1st period | 1 | 686 | 32.9% | 32.7% (29.2%–36.3%) | -0.2 pts (±3.4) |
+| nhl | End of 1st period | 2 | 291 | 18.5% | 20.6% (16.4%–25.6%) | +2.2 pts (±4.6) |
+| nhl | End of 1st period | 3+ | 81 | 8.8% | 8.6% (4.2%–16.8%) | -0.1 pts (±6.0) |
+| nhl | End of 2nd period | 1 | 567 | 26.0% | 23.3% (20.0%–26.9%) | -2.7 pts (±3.5) |
+| nhl | End of 2nd period | 2 | 378 | 9.7% | 8.7% (6.3%–12.0%) | -1.0 pts (±2.9) |
+| nhl | End of 2nd period | 3+ | 107 | 4.3% | 3.7% (1.5%–9.2%) | -0.5 pts (±3.6) |
+| nhl | 5 min left | 1 | 567 | 12.9% | 12.5% (10.0%–15.5%) | -0.3 pts (±2.6) |
+| nhl | 5 min left | 2 | 99 | 4.5% | 5.1% (2.2%–11.3%) | +0.6 pts (±4.4) |
 
 ⬆ = trailing teams won clearly MORE often than priced (comebacks underpriced). ⬇ = clearly less often (comebacks overpriced).
 
@@ -384,20 +383,20 @@ Score and game clock from ESPN play-by-play, lined up with Kalshi prices using e
 
 | Sport | Checkpoint | Games | Avg trailing-team price | Win rate | Win rate − price (±1.96 SE) |
 |---|---|---|---|---|---|
-| nba | End of Q1 | 1331 | 34.4% | 35.7% | +1.3 pts (±2.3) |
-| nba | Halftime | 1260 | 28.3% | 27.8% | -0.5 pts (±2.2) |
-| nba | End of Q3 | 1009 | 23.5% | 24.0% | +0.4 pts (±2.4) |
-| nba | 5 min left | 715 | 22.4% | 22.0% | -0.4 pts (±2.8) |
+| nba | End of Q1 | 1330 | 34.4% | 35.6% | +1.3 pts (±2.3) |
+| nba | Halftime | 1259 | 28.3% | 27.8% | -0.5 pts (±2.2) |
+| nba | End of Q3 | 1008 | 23.6% | 24.0% | +0.4 pts (±2.4) |
+| nba | 5 min left | 714 | 22.3% | 21.8% | -0.5 pts (±2.8) |
 | nfl | End of Q1 | 309 | 33.6% | 31.7% | -1.9 pts (±5.0) |
 | nfl | Halftime | 344 | 26.3% | 25.3% | -1.1 pts (±4.4) |
 | nfl | End of Q3 | 294 | 25.0% | 22.1% | -2.9 pts (±4.6) |
 | nfl | 5 min left | 204 | 24.9% | 24.0% | -0.9 pts (±5.5) |
-| nhl | End of 1st period | 1248 | 48.3% | 13.9% | -34.4 pts (±1.9) ⬇ |
-| nhl | End of 2nd period | 1229 | 38.4% | 0.0% | -38.4 pts (±1.1) ⬇ |
-| nhl | 5 min left | 1031 | 27.0% | 0.0% | -27.0 pts (±1.2) ⬇ |
-| all | End of Q1 / 1st period | 2888 | 40.3% | 25.8% | -14.5 pts (±1.6) ⬇ |
-| all | Halftime / 2nd period | 2833 | 32.4% | 15.4% | -17.0 pts (±1.4) ⬇ |
-| all | 5 min left | 1950 | 25.1% | 10.6% | -14.5 pts (±1.5) ⬇ |
+| nhl | End of 1st period | 1058 | 27.1% | 27.5% | +0.4 pts (±2.6) |
+| nhl | End of 2nd period | 1052 | 17.9% | 16.1% | -1.9 pts (±2.2) |
+| nhl | 5 min left | 672 | 11.5% | 11.3% | -0.2 pts (±2.3) |
+| all | End of Q1 / 1st period | 2697 | 31.4% | 32.0% | +0.6 pts (±1.6) |
+| all | Halftime / 2nd period | 2655 | 23.9% | 22.8% | -1.1 pts (±1.5) |
+| all | 5 min left | 1590 | 18.1% | 17.7% | -0.4 pts (±1.8) |
 
 ## 11. Score volatility: does the price move the right amount when someone scores?
 
@@ -417,9 +416,9 @@ Average change in the scoring team's price in each minute around the play. The b
 
 | Sport | Games | Score changes per game | Avg points per score | Avg jump | Avg jump per point: first half | second half | last 5 min |
 |---|---|---|---|---|---|---|---|
-| nba | 1426 | 98.8 | 1.92 | +2.5¢ | +1.0¢ | +1.7¢ | +3.9¢ |
+| nba | 1425 | 98.8 | 1.92 | +2.5¢ | +1.0¢ | +1.7¢ | +3.9¢ |
 | nfl | 397 | 7.5 | 5.27 | +3.4¢ | +0.2¢ | +0.4¢ | +1.1¢ |
-| nhl | 1636 | 5.0 | 1.00 | +15.9¢ | +14.0¢ | +18.5¢ | +16.9¢ |
+| nhl | 1636 | 5.0 | 1.00 | +15.9¢ | +13.7¢ | +17.3¢ | +32.7¢ |
 
 Score changes per game only counts plays with a usable timestamp while the game was in doubt.
 
@@ -432,20 +431,20 @@ Two checks, both clustered by game:
 
 | Sport | Plays | Games | Outcome slope (±1.96 SE) | Follow-through slope (±1.96 SE) | Read |
 |---|---|---|---|---|---|
-| nba | 140911 | 1426 | +0.05 (±0.05) | -0.00 (±0.03) | no clear mis-sizing |
+| nba | 140810 | 1425 | +0.05 (±0.05) | -0.00 (±0.03) | underreacts |
 | nfl | 2990 | 397 | -0.03 (±0.19) | -0.12 (±0.10) | overreacts |
 | nhl | 8173 | 1636 | -0.00 (±0.08) | -0.07 (±0.05) | overreacts |
-| all | 152074 | 3459 | +0.04 (±0.04) | -0.00 (±0.02) | underreacts |
+| all | 151973 | 3458 | +0.04 (±0.04) | -0.00 (±0.02) | underreacts |
 
 ### By size of the jump
 
 | Sport | Jump | Plays | Games | Avg price after | Win rate | Win rate − price after (±1.96 SE, clustered) | Avg follow-through |
 |---|---|---|---|---|---|---|---|
-| nba | fell | 46180 | 1425 | 42.0% | 41.6% | -0.4 pts (±0.5) | +0.0¢ |
-| nba | 0–2¢ | 24132 | 1422 | 52.1% | 52.2% | +0.1 pts (±0.5) | +0.0¢ |
-| nba | 2–5¢ | 28560 | 1421 | 58.8% | 58.9% | +0.1 pts (±0.6) | +0.1¢ |
-| nba | 5–10¢ | 25346 | 1365 | 59.5% | 60.2% | +0.7 pts (±0.8) | +0.2¢ |
-| nba | 10¢+ | 16693 | 1173 | 63.1% | 63.3% | +0.2 pts (±0.9) | +0.1¢ |
+| nba | fell | 46149 | 1424 | 42.0% | 41.6% | -0.4 pts (±0.5) | +0.0¢ |
+| nba | 0–2¢ | 24118 | 1421 | 52.1% | 52.2% | +0.1 pts (±0.5) | +0.0¢ |
+| nba | 2–5¢ | 28540 | 1420 | 58.8% | 58.9% | +0.1 pts (±0.6) | +0.1¢ |
+| nba | 5–10¢ | 25330 | 1364 | 59.5% | 60.2% | +0.7 pts (±0.8) | +0.2¢ |
+| nba | 10¢+ | 16673 | 1172 | 63.1% | 63.3% | +0.2 pts (±0.9) | +0.1¢ |
 | nfl | fell | 926 | 355 | 49.9% | 51.1% | +1.2 pts (±2.7) | -0.1¢ |
 | nfl | 0–2¢ | 404 | 236 | 62.6% | 60.4% | -2.2 pts (±3.7) | +0.1¢ |
 | nfl | 2–5¢ | 607 | 304 | 64.8% | 63.3% | -1.5 pts (±3.1) | -0.5¢ |
@@ -456,18 +455,18 @@ Two checks, both clustered by game:
 | nhl | 2–5¢ | 389 | 341 | 75.5% | 75.3% | -0.2 pts (±2.7) | -0.2¢ |
 | nhl | 5–10¢ | 923 | 635 | 67.5% | 68.4% | +0.8 pts (±1.9) | +1.0¢ |
 | nhl | 10¢+ | 6511 | 1619 | 64.7% | 65.4% | +0.7 pts (±0.5) ⬆ | +0.3¢ |
-| all | fell | 47274 | 1920 | 42.2% | 41.8% | -0.4 pts (±0.5) | +0.0¢ |
-| all | 0–2¢ | 24718 | 1811 | 52.2% | 52.3% | +0.1 pts (±0.5) | +0.0¢ |
-| all | 2–5¢ | 29556 | 2066 | 59.1% | 59.2% | +0.1 pts (±0.6) | +0.1¢ |
-| all | 5–10¢ | 26884 | 2305 | 59.9% | 60.6% | +0.7 pts (±0.7) | +0.2¢ |
-| all | 10¢+ | 23642 | 3025 | 63.5% | 63.9% | +0.4 pts (±0.7) | +0.1¢ |
+| all | fell | 47243 | 1919 | 42.2% | 41.8% | -0.4 pts (±0.5) | +0.0¢ |
+| all | 0–2¢ | 24704 | 1810 | 52.2% | 52.3% | +0.1 pts (±0.5) | +0.0¢ |
+| all | 2–5¢ | 29536 | 2065 | 59.1% | 59.2% | +0.1 pts (±0.6) | +0.1¢ |
+| all | 5–10¢ | 26868 | 2304 | 59.9% | 60.6% | +0.7 pts (±0.7) | +0.2¢ |
+| all | 10¢+ | 23622 | 3024 | 63.5% | 63.9% | +0.4 pts (±0.7) | +0.1¢ |
 
 "Fell" = the scoring team's price went down anyway (another score or noise inside the window).
 
 ### Plain-language read for sections 10–11
 
-- Games with usable ESPN play-by-play: NBA 1426/1436, NFL 397/397, NHL 1642/1642.
-- Comebacks: of 3 all-sport checkpoints, 0 show trailing teams winning clearly more often than priced and 3 clearly less often.
+- Games with usable ESPN play-by-play: NBA 1425/1436, NFL 397/397, NHL 1642/1642.
+- Comebacks: of 3 all-sport checkpoints, 0 show trailing teams winning clearly more often than priced and 0 clearly less often.
 - Reaction to scoring (all sports): outcome slope +0.04 (±0.04), follow-through slope -0.00 (±0.02). Below zero = overreaction to scores, above zero = underreaction, inside the ± range = the market sizes its reaction about right.
 - Check the timing table first: if the jump doesn't land at minute 0 or +1, the score-to-price lineup is off and section 11 should be read with caution.
 - No fees included. An edge smaller than about 2¢ per contract is unlikely to survive Kalshi's taker fee.
