@@ -1334,7 +1334,7 @@ def parse_espn_game(sport, data, start_ts):
             raw += drives["current"].get("plays") or []
     plen, nper = PERIOD_SECONDS[sport], REG_PERIODS[sport]
     total = plen * nper
-    plays, n_wall = [], 0
+    parsed, n_wall = [], 0
     for p in raw:
         per = (p.get("period") or {}).get("number")
         clk = parse_clock((p.get("clock") or {}).get("displayValue"))
@@ -1345,15 +1345,31 @@ def parse_espn_game(sport, data, start_ts):
             per, hs, as_ = int(per), int(hs), int(as_)
         except (TypeError, ValueError):
             continue
-        ot = per > nper
-        elapsed = total if ot else (per - 1) * plen + max(0.0, plen - clk)
         wall = iso_ts(p.get("wallclock"))
         if wall is not None and not (start_ts - 3600 <= wall <= start_ts + 8 * 3600):
             wall = None
         n_wall += wall is not None
+        parsed.append((per, clk, hs, as_, wall))
+    # Which way does the clock run? Basketball/football clocks count DOWN, but
+    # ESPN's hockey feed shows time ELAPSED in the period (found Dec 2026: the
+    # NHL comeback table came out impossible). Decide per game from the data:
+    # within each period, does the clock rise or fall from play to play?
+    up = down = 0
+    for a, b in zip(parsed, parsed[1:]):
+        if a[0] == b[0] and a[1] != b[1]:
+            if b[1] > a[1]:
+                up += 1
+            else:
+                down += 1
+    counts_up = up > down
+    plays = []
+    for per, clk, hs, as_, wall in parsed:
+        ot = per > nper
+        into = clk if counts_up else plen - clk          # seconds played in this period
+        elapsed = total if ot else (per - 1) * plen + min(plen, max(0.0, into))
         plays.append({"elapsed": elapsed, "ot": ot, "hs": hs, "as": as_, "wall": wall})
     return {"home": teams.get("home", ""), "away": teams.get("away", ""), "plays": plays,
-            "n_raw": len(raw), "n_wall": n_wall}
+            "n_raw": len(raw), "n_wall": n_wall, "clock_up": counts_up}
 
 
 def fetch_espn(rows):
@@ -1412,6 +1428,7 @@ def fetch_espn(rows):
             continue
         g["home_row"], g["away_row"] = side["home"], side["away"]
         st["usable"] += 1
+        st["clock_counts_up" if g["clock_up"] else "clock_counts_down"] += 1
         out[ev] = g
     for sport, st in sorted(stats.items()):
         log(f"[espn] {sport}: " + ", ".join(f"{k} {v}" for k, v in st.items()))
