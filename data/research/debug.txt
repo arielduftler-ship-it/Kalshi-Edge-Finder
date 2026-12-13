@@ -1,74 +1,75 @@
-Research run at 2026-11-05T00:09:42.798817+00:00
-[nba] 1622 settled events listed, 1536 in lookback window, sampling 1536
+Research run at 2026-12-13T03:52:58.096091+00:00
+[nba] 1875 settled events listed, 1550 in lookback window, sampling 1550
 raw historical candle sample: yes_bid={'close': '0.7300', 'high': '0.7500', 'low': '0.7300', 'open': '0.7500'} yes_ask={'close': '0.7400', 'high': '0.7600', 'low': '0.7400', 'open': '0.7600'}
-[nba] 50/1536 events processed
-[nba] 100/1536 events processed
-[nba] 150/1536 events processed
-[nba] 200/1536 events processed
-[nba] 250/1536 events processed
-[nba] 300/1536 events processed
-[nba] 350/1536 events processed
-[nba] 400/1536 events processed
-[nba] 450/1536 events processed
-[nba] 500/1536 events processed
-[nba] 550/1536 events processed
-[nba] 600/1536 events processed
-[nba] 650/1536 events processed
-[nba] 700/1536 events processed
-[nba] 750/1536 events processed
-[nba] 800/1536 events processed
-[nba] 850/1536 events processed
-[nba] 900/1536 events processed
-[nba] 950/1536 events processed
-[nba] 1000/1536 events processed
-[nba] 1050/1536 events processed
-[nba] 1100/1536 events processed
-[nba] 1150/1536 events processed
-[nba] 1200/1536 events processed
-[nba] 1250/1536 events processed
-[nba] 1300/1536 events processed
-[nba] 1350/1536 events processed
+[nba] 50/1550 events processed
+[nba] 100/1550 events processed
+[nba] 150/1550 events processed
+[nba] 200/1550 events processed
+[nba] 250/1550 events processed
+[nba] 300/1550 events processed
+[nba] 350/1550 events processed
+[nba] 400/1550 events processed
+[nba] 450/1550 events processed
+[nba] 500/1550 events processed
+[nba] 550/1550 events processed
+[nba] 600/1550 events processed
+[nba] 650/1550 events processed
+[nba] 700/1550 events processed
+[nba] 750/1550 events processed
+[nba] 800/1550 events processed
+[nba] 850/1550 events processed
+[nba] 900/1550 events processed
+[nba] 950/1550 events processed
+[nba] 1000/1550 events processed
+[nba] 1050/1550 events processed
+[nba] 1100/1550 events processed
+[nba] 1150/1550 events processed
+[nba] 1200/1550 events processed
+[nba] 1250/1550 events processed
+[nba] 1300/1550 events processed
+[nba] 1350/1550 events processed
 raw live candle sample: yes_bid={'close_dollars': '0.5200', 'high_dollars': '0.5200', 'low_dollars': '0.5200', 'open_dollars': '0.5200'} yes_ask={'close_dollars': '0.5300', 'high_dollars': '0.5300', 'low_dollars': '0.5300', 'open_dollars': '0.5300'}
-[nba] 1400/1536 events processed
-[nba] 1450/1536 events processed
-[nba] 1500/1536 events processed
-[nhl] 1843 settled events listed, 1760 in lookback window, sampling 1760
-[nhl] 50/1760 events processed
-[nhl] 100/1760 events processed
-[nhl] 150/1760 events processed
-[nhl] 200/1760 events processed
-[nhl] 250/1760 events processed
-[nhl] 300/1760 events processed
-[nhl] 350/1760 events processed
-[nhl] 400/1760 events processed
-[nhl] 450/1760 events processed
-[nhl] 500/1760 events processed
-[nhl] 550/1760 events processed
-[nhl] 600/1760 events processed
-[nhl] 650/1760 events processed
-[nhl] 700/1760 events processed
-[nhl] 750/1760 events processed
-[nhl] 800/1760 events processed
-[nhl] 850/1760 events processed
-[nhl] 900/1760 events processed
-[nhl] 950/1760 events processed
-[nhl] 1000/1760 events processed
-[nhl] 1050/1760 events processed
-[nhl] 1100/1760 events processed
-[nhl] 1150/1760 events processed
-[nhl] 1200/1760 events processed
-[nhl] 1250/1760 events processed
-[nhl] 1300/1760 events processed
-[nhl] 1350/1760 events processed
-[nhl] 1400/1760 events processed
-[nhl] 1450/1760 events processed
-[nhl] 1500/1760 events processed
-[nhl] 1550/1760 events processed
-[nhl] 1600/1760 events processed
-[nhl] 1650/1760 events processed
-[nhl] 1700/1760 events processed
-[nhl] 1750/1760 events processed
-[nfl] 502 settled events listed, 485 in lookback window, sampling 485
+[nba] 1400/1550 events processed
+[nba] 1450/1550 events processed
+[nba] 1500/1550 events processed
+[nba] 1550/1550 events processed
+[nhl] 2120 settled events listed, 1764 in lookback window, sampling 1764
+[nhl] 50/1764 events processed
+[nhl] 100/1764 events processed
+[nhl] 150/1764 events processed
+[nhl] 200/1764 events processed
+[nhl] 250/1764 events processed
+[nhl] 300/1764 events processed
+[nhl] 350/1764 events processed
+[nhl] 400/1764 events processed
+[nhl] 450/1764 events processed
+[nhl] 500/1764 events processed
+[nhl] 550/1764 events processed
+[nhl] 600/1764 events processed
+[nhl] 650/1764 events processed
+[nhl] 700/1764 events processed
+[nhl] 750/1764 events processed
+[nhl] 800/1764 events processed
+[nhl] 850/1764 events processed
+[nhl] 900/1764 events processed
+[nhl] 950/1764 events processed
+[nhl] 1000/1764 events processed
+[nhl] 1050/1764 events processed
+[nhl] 1100/1764 events processed
+[nhl] 1150/1764 events processed
+[nhl] 1200/1764 events processed
+[nhl] 1250/1764 events processed
+[nhl] 1300/1764 events processed
+[nhl] 1350/1764 events processed
+[nhl] 1400/1764 events processed
+[nhl] 1450/1764 events processed
+[nhl] 1500/1764 events processed
+[nhl] 1550/1764 events processed
+[nhl] 1600/1764 events processed
+[nhl] 1650/1764 events processed
+[nhl] 1700/1764 events processed
+[nhl] 1750/1764 events processed
+[nfl] 575 settled events listed, 485 in lookback window, sampling 485
 [nfl] 50/485 events processed
 [nfl] 100/485 events processed
 [nfl] 150/485 events processed
@@ -79,12 +80,41 @@ raw live candle sample: yes_bid={'close_dollars': '0.5200', 'high_dollars': '0.5
 [nfl] 400/485 events processed
 [nfl] 450/485 events processed
 skipped nba:not_two_settled_markets(tie/void): 3
-skipped nba:thin_ingame: 2
+skipped nba:preseason_or_exhibition: 110
+skipped nba:thin_ingame: 1
 skipped nfl:no_pregame_quote: 1
 skipped nfl:not_two_settled_markets(tie/void): 5
+skipped nfl:preseason_or_exhibition: 78
 skipped nfl:start_time_espn_no_match: 4
-skipped nhl:no_pregame_quote: 10
 skipped nhl:not_two_settled_markets(tie/void): 1
+skipped nhl:preseason_or_exhibition: 119
 skipped nhl:start_time_espn_ambiguous: 2
-skipped nhl:thin_ingame: 9
-7488 markets kept across 3744 games
+6950 markets kept across 3475 games
+[pregame] 500/6950 markets
+[pregame] 1000/6950 markets
+[pregame] 1500/6950 markets
+[pregame] 2000/6950 markets
+[pregame] 2500/6950 markets
+[pregame] 3000/6950 markets
+[pregame] 3500/6950 markets
+[pregame] 4000/6950 markets
+[pregame] 4500/6950 markets
+[pregame] 5000/6950 markets
+[pregame] 5500/6950 markets
+[pregame] 6000/6950 markets
+[pregame] 6500/6950 markets
+[pregame] hourly paths for 6950/6950 markets; 102 had no open_time or opened >30d early (window capped); 0 errors
+[pregame] games skipped open_prices_dont_sum_to_1: 12
+[pregame] games skipped open_quotes_too_far_apart: 344
+[espn] nba 401809980: 464 plays but only 0 with usable wallclock
+[espn] nba 401809981: 464 plays but only 0 with usable wallclock
+[espn] 500/3475 games
+[espn] nba 401810499: no usable plays (raw plays 0, top-level keys ['againstTheSpread', 'boxscore', 'broadcasts', 'format', 'gameInfo', 'header', 'injuries', 'leaders', 'meta', 'news', 'odds', 'pickcenter'])
+[espn] 1000/3475 games
+[espn] 1500/3475 games
+[espn] 2000/3475 games
+[espn] 2500/3475 games
+[espn] 3000/3475 games
+[espn] nba: games 1436, usable 1426, no_wallclock 9, no_plays 1
+[espn] nfl: games 397, usable 397
+[espn] nhl: games 1642, usable 1642
