@@ -66,6 +66,21 @@ July/August when ESPN can't be matched).
 Sections 6-8 (timing and comebacks): when in the game prices move, how often
 a team that pulled ahead falls back to its opening price compared with a fair
 market, and how often teams that reached 80/90/95/98 cents still lost.
+Sections 9-11 (added Dec 2026, from Darren McCarley's feedback):
+  9.  True opening price: hourly quotes from the moment Kalshi listed the game
+      (market open_time) to the start. Is the first price worse calibrated
+      than the last? Plus how the line moves between the two.
+  10. Comebacks by score: ESPN play-by-play (score, game clock, and each
+      play's real-world "wallclock" time) lined up with Kalshi minute prices.
+      Trailing team's price at end of Q1/half/Q3/5 min left vs. how often
+      trailing teams in that spot actually won.
+  11. Score volatility: for every score change, the scoring team's price
+      jump, whether teams then win as often as the new price says (outcome
+      slope), and whether the price drifts back (follow-through slope).
+  Extra outputs: pregame_points.csv, score_events.csv.gz (artifact only),
+  pregame_open_vs_start.png, comebacks_by_score.png, score_reaction.png.
+  RESEARCH_END_DATE (YYYY-MM-DD) fixes the end of the lookback window so a
+  re-run studies the same games.
   debug.txt             counts of what was skipped and why
   paths.csv.gz          minute-by-minute mids (uploaded as an Actions artifact,
                         not committed, to keep the repo small)
@@ -77,6 +92,7 @@ Config via environment variables (the workflow sets these from its inputs):
   RESEARCH_SEED          default 42
 """
 
+import bisect
 import csv
 import gzip
 import math
@@ -84,6 +100,7 @@ import os
 import random
 import re
 import time
+import traceback
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -106,6 +123,9 @@ SPORTS = [s.strip().lower() for s in os.environ.get("RESEARCH_SPORTS", "nba,nhl,
 MAX_GAMES_PER_SPORT = int(os.environ.get("MAX_GAMES_PER_SPORT", "500"))
 LOOKBACK_DAYS = int(os.environ.get("LOOKBACK_DAYS", "450"))
 SEED = int(os.environ.get("RESEARCH_SEED", "42"))
+# Fixes the end of the lookback window so a re-run studies the same games.
+# Blank = today. The Nov 5, 2026 run (3,744 games) used end date 2026-11-05.
+END_DATE = os.environ.get("RESEARCH_END_DATE", "").strip()
 
 PREGAME_MINUTES = 60          # look this far before start for the opening price
 GAME_WINDOW_HOURS = {"nfl": 4.5, "nba": 3.5, "nhl": 3.5}
@@ -289,7 +309,7 @@ def is_exhibition(sport, event_ticker, stype):
 
 def sample_events(sport, series):
     events = paginate("/events", {"series_ticker": series, "status": "settled", "limit": 200}, "events")
-    today = datetime.now(timezone.utc).date()
+    today = date.fromisoformat(END_DATE) if END_DATE else datetime.now(timezone.utc).date()
     keep = []
     for ev in events:
         t = ev.get("event_ticker", "")
@@ -322,8 +342,8 @@ def _log_raw(tier, cs):
         log(f"raw {tier} candle sample: yes_bid={mid.get('yes_bid')} yes_ask={mid.get('yes_ask')}")
 
 
-def candles(series, ticker, start_ts, end_ts):
-    params = {"start_ts": start_ts, "end_ts": end_ts, "period_interval": 1,
+def candles(series, ticker, start_ts, end_ts, period=1):
+    params = {"start_ts": start_ts, "end_ts": end_ts, "period_interval": period,
               "include_latest_before_start": "true"}
     data = kget(f"/series/{series}/markets/{ticker}/candlesticks", params)
     cs = (data or {}).get("candlesticks") or []
@@ -336,8 +356,8 @@ def candles(series, ticker, start_ts, end_ts):
     return cs
 
 
-def to_path(cs):
-    """[(ts, mid, bid, ask)] for minutes with a usable two-sided quote."""
+def to_path(cs, max_spread=MAX_SPREAD):
+    """[(ts, mid, bid, ask)] for candles with a usable two-sided quote."""
     out = []
     for c in cs:
         ts = c.get("end_period_ts")
@@ -345,7 +365,7 @@ def to_path(cs):
         ask = dollars(c.get("yes_ask"), "close")
         if ts is None or bid is None or ask is None:
             continue
-        if bid <= 0 or ask >= 1 or ask < bid or ask - bid > MAX_SPREAD:
+        if bid <= 0 or ask >= 1 or ask < bid or ask - bid > max_spread:
             continue
         out.append((int(ts), (bid + ask) / 2, bid, ask))
     out.sort()
@@ -364,6 +384,7 @@ def summarize(path, start_ts):
     row = {
         "p0": round(p0, 4),
         "open_spread": round(pre[-1][3] - pre[-1][2], 4),
+        "p0_ask": round(pre[-1][3], 4),
         "n_ingame_min": len(game),
         "min_mid": round(min(mids), 4),
         "max_mid": round(max(mids), 4),
@@ -434,6 +455,7 @@ def collect():
                              "team": m["ticker"].rsplit("-", 1)[-1],
                              "start_utc": start.isoformat(), "start_source": src, "espn_id": espn_id or "",
                              "espn_season_type": stype if stype is not None else "",
+                             "open_time": m.get("open_time") or "",
                              "won": int(m["result"].lower() == "yes"), **summ})
                 pair_paths += [(m["ticker"], ts, round((ts - s_ts) / 60), round(mid, 4))
                                for ts, mid, bid, ask in path]
@@ -516,7 +538,9 @@ def analyse(rows):
     md = ["# In-game Kalshi price paths: dip and snap-back research", "",
           f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. "
           f"Sports: {', '.join(SPORTS)}. Up to {MAX_GAMES_PER_SPORT} games per sport, "
-          f"lookback {LOOKBACK_DAYS} days, seed {SEED}.", ""]
+          f"lookback {LOOKBACK_DAYS} days{' ending ' + END_DATE if END_DATE else ''}, seed {SEED}.", "",
+          "In sections 1–8, \"opening price\" means the last quote before the game starts. "
+          "Section 9 uses the true opening price, the first quote after the market opened.", ""]
     sports = sorted({r["sport"] for r in rows})
     groups = {}
     for s in sports:
@@ -1000,6 +1024,784 @@ def charts(groups, test2, test3, calib, rows, paths_out):
         plt.close(fig)
 
 
+# ================================================================ sections 9-11
+#
+# 9.  True opening price. Kalshi lists a game's market days before it starts.
+#     Sections 1-8 use the LAST quote before start; here we pull hourly
+#     candles from the moment the market opened and ask whether the first
+#     price was worse calibrated (more beatable) than the closing one.
+#     There is no sportsbook line at the open (historical odds are not on the
+#     free Odds API tier), so the yardstick is the actual result.
+#
+# 10. Comebacks by score. Uses ESPN play-by-play (score, game clock and the
+#     real-world time of each play) to find the score at fixed points in each
+#     game. For the TRAILING team, compares its Kalshi price at that moment
+#     with how often teams in that spot actually came back to win.
+#
+# 11. Score volatility. For every score change, how far did the scoring
+#     team's Kalshi price jump, and was that jump the right size? If the
+#     market overreacts, teams win LESS often than their post-jump price
+#     (and the price drifts back afterwards). If it underreacts, the reverse.
+
+PREGAME_MAX_DAYS = 30          # don't pull more than this far before start
+OPEN_MAX_SPREAD = 0.15         # fresh markets can be wide; still skip junk quotes
+OPEN_PAIR_SUM = (0.85, 1.15)   # both teams' first quotes must add to about $1
+OPEN_PAIR_MAX_GAP_H = 6        # both teams' first quotes within 6 hours of each other
+ESPN_PAUSE = 0.10
+
+REG_PERIODS = {"nba": 4, "nfl": 4, "nhl": 3}
+PERIOD_SECONDS = {"nba": 720, "nfl": 900, "nhl": 1200}
+MARGIN_BINS = {"nba": [(1, 5), (6, 10), (11, 15), (16, 999)],
+               "nfl": [(1, 3), (4, 7), (8, 14), (15, 999)],
+               "nhl": [(1, 1), (2, 2), (3, 999)]}
+JUMP_BINS = [(-1.0, 0.0), (0.0, 0.02), (0.02, 0.05), (0.05, 0.10), (0.10, 1.01)]
+REACT_BEFORE = 60      # price 1 minute before the play's timestamp
+REACT_AFTER = 120      # price 2 minutes after it (the market's reaction)
+REACT_FOLLOW = 720     # price 12 minutes after it (did the move stick?)
+LIVE_LO, LIVE_HI = 0.03, 0.97   # ignore plays once a game is all but decided
+
+
+def iso_ts(s):
+    if not s:
+        return None
+    try:
+        return int(datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp())
+    except ValueError:
+        return None
+
+
+def cluster_ols(x, y, g):
+    """Slope of y on x with standard errors clustered by game (many plays per
+    game are not independent). Returns (intercept, slope, se, n, clusters)."""
+    n = len(x)
+    if n < 20:
+        return None
+    mx, my = mean(x), mean(y)
+    sxx = sum((a - mx) ** 2 for a in x)
+    if sxx / n < 0.002 ** 2:  # x barely varies (e.g. lines that never moved): slope is meaningless
+        return None
+    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx
+    a0 = my - b * mx
+    sums = defaultdict(float)
+    for xi, yi, gi in zip(x, y, g):
+        sums[gi] += (xi - mx) * (yi - a0 - b * xi)
+    G = len(sums)
+    if G < 10:
+        return None
+    var = sum(v * v for v in sums.values()) / sxx ** 2 * G / (G - 1)
+    return a0, b, math.sqrt(var), n, G
+
+
+def cluster_mean(vals, g):
+    """Mean and clustered standard error."""
+    n = len(vals)
+    if n < 2:
+        return float("nan"), float("nan")
+    m = mean(vals)
+    sums = defaultdict(float)
+    for v, gi in zip(vals, g):
+        sums[gi] += v - m
+    G = len(sums)
+    if G < 2:
+        return m, float("nan")
+    return m, math.sqrt(sum(s * s for s in sums.values()) / n ** 2 * G / (G - 1))
+
+
+def cents(x, sign=True):
+    return "—" if x != x else (f"{100 * x:+.1f}¢" if sign else f"{100 * x:.1f}¢")
+
+
+def pts(x):
+    return "—" if x != x else f"{100 * x:+.1f} pts"
+
+
+# ---------------------------------------------------------------- 9. data
+
+def fetch_pregame(rows):
+    """Hourly quotes from market open to game start, per market."""
+    out, n_capped, n_fail = {}, 0, 0
+    for i, r in enumerate(rows, 1):
+        if i % 500 == 0:
+            log(f"[pregame] {i}/{len(rows)} markets")
+        s_ts = iso_ts(r["start_utc"])
+        o_ts = iso_ts(r.get("open_time"))
+        floor = s_ts - PREGAME_MAX_DAYS * 86400
+        capped = o_ts is None or o_ts < floor
+        n_capped += capped
+        frm = floor if capped else o_ts
+        try:
+            cs = candles(SERIES_TICKERS[r["sport"]], r["ticker"], frm, s_ts, period=60)
+        except Exception as e:
+            n_fail += 1
+            if n_fail <= 5:
+                log(f"[pregame] {r['ticker']} hourly candle error: {e}")
+            continue
+        path = [p for p in to_path(cs, OPEN_MAX_SPREAD) if p[0] <= s_ts]
+        if path:
+            out[r["ticker"]] = {"path": path, "open_ts": o_ts, "capped": capped}
+    log(f"[pregame] hourly paths for {len(out)}/{len(rows)} markets; "
+        f"{n_capped} had no open_time or opened >{PREGAME_MAX_DAYS}d early (window capped); {n_fail} errors")
+    return out
+
+
+def _quote_at(path, t, max_stale):
+    """Last hourly quote at or before t, if not older than max_stale seconds."""
+    best = None
+    for q in path:
+        if q[0] > t:
+            break
+        best = q
+    if best and t - best[0] <= max_stale:
+        return best
+    return None
+
+
+PREGAME_POINTS = ["Market open", "24h before start", "6h before start", "At start"]
+
+
+def pregame_records(rows, pre):
+    """One record per game per time point, from the favorite's side."""
+    by_ev = defaultdict(list)
+    for r in rows:
+        by_ev[r["event_ticker"]].append(r)
+    recs, skipped = [], defaultdict(int)
+    for ev, rs in by_ev.items():
+        if len(rs) != 2:
+            continue
+        s_ts = iso_ts(rs[0]["start_utc"])
+        quotes = {}
+        # market open: each side's first usable quote; the two must roughly agree
+        a, b = (pre.get(r["ticker"]) for r in rs)
+        if a and b:
+            qa, qb = a["path"][0], b["path"][0]
+            if abs(qa[0] - qb[0]) > OPEN_PAIR_MAX_GAP_H * 3600:
+                skipped["open_quotes_too_far_apart"] += 1
+            elif not (OPEN_PAIR_SUM[0] <= qa[1] + qb[1] <= OPEN_PAIR_SUM[1]):
+                skipped["open_prices_dont_sum_to_1"] += 1
+            else:
+                quotes["Market open"] = (qa, qb, (s_ts - max(qa[0], qb[0])) / 3600,
+                                         a["capped"] or b["capped"])
+            for label, h in (("24h before start", 24), ("6h before start", 6)):
+                qa, qb = _quote_at(a["path"], s_ts - h * 3600, 3 * 3600), _quote_at(b["path"], s_ts - h * 3600, 3 * 3600)
+                if qa and qb and OPEN_PAIR_SUM[0] <= qa[1] + qb[1] <= OPEN_PAIR_SUM[1]:
+                    quotes[label] = (qa, qb, h, False)
+        else:
+            skipped["no_hourly_path"] += 1
+        r0, r1 = rs
+        quotes["At start"] = ((s_ts, r0["p0"], None, r0["p0_ask"]), (s_ts, r1["p0"], None, r1["p0_ask"]), 0, False)
+        for label, (qa, qb, hrs, capped) in quotes.items():
+            fav, dog, fq, dq = (r0, r1, qa, qb) if qa[1] >= qb[1] else (r1, r0, qb, qa)
+            recs.append({"point": label, "sport": fav["sport"], "event": ev, "hours_before": hrs, "capped": capped,
+                         "fav_ticker": fav["ticker"], "fav_mid": fq[1], "fav_ask": fq[3],
+                         "dog_mid": dq[1], "dog_ask": dq[3], "fav_won": fav["won"]})
+    for k, v in sorted(skipped.items()):
+        log(f"[pregame] games skipped {k}: {v}")
+    return recs
+
+
+# ---------------------------------------------------------------- 9. analysis
+
+def analyse_pregame(recs, sports):
+    md = ["## 9. Is there an edge in the first price Kalshi sets?", "",
+          "\"Market open\" = each team's first usable quote after Kalshi listed the game (hourly data; "
+          f"markets listed more than {PREGAME_MAX_DAYS} days early start from day −{PREGAME_MAX_DAYS}). "
+          "There is no sportsbook line from that moment, so each price is judged against the actual results.", "",
+          "- **Favorite win − price:** above zero = favorites were too cheap (your H1 says the opposite: underdogs too cheap).",
+          "- **Calibration slope:** regress win/loss on price. 1.0 = perfectly calibrated. Above 1 = favorites too cheap "
+          "and underdogs too expensive; below 1 = the classic favorite–longshot bias (longshots too expensive). "
+          "Clustered by game.",
+          "- **Brier score:** average squared error of the price as a forecast. Lower = more accurate.",
+          "- **Buy at ask P&L:** buy that side at the quoted ask and hold to settlement, per contract, before fees.", "",
+          "| Sport | Time point | Games | Median hours before start | Brier | Calibration slope (±1.96 SE) | "
+          "Favorite win − price (95% CI) | Buy favorite at ask | Buy underdog at ask |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    summary = {}
+    for s in sports + ["all"]:
+        for point in PREGAME_POINTS:
+            v = [r for r in recs if r["point"] == point and (s == "all" or r["sport"] == s)]
+            if len(v) < 30:
+                continue
+            fw = [r["fav_won"] - r["fav_mid"] for r in v]
+            m, e = mean(fw), 1.96 * se(fw)
+            brier = mean([(r["fav_won"] - r["fav_mid"]) ** 2 for r in v])
+            x = [r["fav_mid"] for r in v] + [r["dog_mid"] for r in v]
+            y = [r["fav_won"] for r in v] + [1 - r["fav_won"] for r in v]
+            g = [r["event"] for r in v] * 2
+            fit = cluster_ols(x, y, g)
+            fav_pnl = [r["fav_won"] - r["fav_ask"] for r in v if r["fav_ask"] is not None]
+            dog_pnl = [(1 - r["fav_won"]) - r["dog_ask"] for r in v if r["dog_ask"] is not None]
+            hrs = sorted(r["hours_before"] for r in v)
+            summary[(s, point)] = (len(v), m, e, fit, brier)
+            slope = f"{fit[1]:.2f} (±{1.96 * fit[2]:.2f})" if fit else "—"
+            md.append(f"| {s} | {point} | {len(v)} | {hrs[len(hrs) // 2]:.0f} | {brier:.4f} | {slope} | "
+                      f"{pts(m)} ({100 * (m - e):+.1f} to {100 * (m + e):+.1f}) | "
+                      f"{cents(mean(fav_pnl))} (±{100 * 1.96 * se(fav_pnl):.1f}¢) | "
+                      f"{cents(mean(dog_pnl))} (±{100 * 1.96 * se(dog_pnl):.1f}¢) |")
+    md.append("")
+
+    # calibration table at the true open
+    opn = [r for r in recs if r["point"] == "Market open"]
+    md += ["### Calibration at the true market open, by price (all sports, both teams in each game)", "",
+           "| Price at open | Teams | Avg price | Win rate (95% CI) | Win rate − price |", "|---|---|---|---|---|"]
+    by_b = defaultdict(list)
+    for r in opn:
+        by_b[bucket(r["fav_mid"])].append((r["fav_mid"], r["fav_won"]))
+        by_b[bucket(r["dog_mid"])].append((r["dog_mid"], 1 - r["fav_won"]))
+    open_calib = []
+    for b in sorted(by_b, key=lambda x: int(x.split("–")[0])):
+        v = by_b[b]
+        k = sum(w for _, w in v)
+        lo, hi = wilson(k, len(v))
+        mp = mean([p for p, _ in v])
+        open_calib.append((mp, k / len(v), lo, hi))
+        md.append(f"| {b} | {len(v)} | {pct(mp)} | {pct(k / len(v))} ({pct(lo)}–{pct(hi)}) | {pts(k / len(v) - mp)} |")
+    md.append("")
+
+    # line movement from open to start
+    byev = defaultdict(dict)
+    for r in recs:
+        byev[r["event"]][r["point"]] = r
+    mv = []
+    for ev, d in byev.items():
+        if "Market open" in d and "At start" in d:
+            o, c = d["Market open"], d["At start"]
+            # follow the team that was favored at the open
+            p_close = c["fav_mid"] if c["fav_ticker"] == o["fav_ticker"] else c["dog_mid"]
+            mv.append((o["sport"], ev, o["fav_mid"], p_close, o["fav_won"]))
+    md += ["### How the line moves between the open and the start", "",
+           "Follows the team favored at the open. \"Moved toward winner\" counts games where the price moved at least 3¢. "
+           "\"Leftover\" = slope of (result − closing price) on the move: above 0 means moves keep going "
+           "(the close still hasn't fully caught up), below 0 means moves overshoot.", "",
+           "| Sport | Games | Avg open | Avg move (open → start) | Moved ≥3¢ | Moved toward winner | Leftover slope (±1.96 SE) |",
+           "|---|---|---|---|---|---|---|"]
+    for s in sports + ["all"]:
+        v = [m for m in mv if s == "all" or m[0] == s]
+        if len(v) < 30:
+            continue
+        moves = [c - o for _, _, o, c, _ in v]
+        big = [(c - o, w) for _, _, o, c, w in v if abs(c - o) >= 0.03]
+        toward = mean([int((d > 0) == bool(w)) for d, w in big]) if big else float("nan")
+        fit = cluster_ols(moves, [w - c for _, _, o, c, w in v], [e for _, e, *_ in v])
+        md.append(f"| {s} | {len(v)} | {pct(mean([o for _, _, o, _, _ in v]))} | {cents(mean(moves))} | "
+                  f"{pct(len(big) / len(v))} | {pct(toward)} | "
+                  f"{(f'{fit[1]:+.2f} (±{1.96 * fit[2]:.2f})') if fit else '—'} |")
+    md.append("")
+
+    # plain read
+    md += ["### Plain-language read for section 9", ""]
+    o_all, c_all = summary.get(("all", "Market open")), summary.get(("all", "At start"))
+    if o_all and c_all:
+        def read(lbl, t):
+            n, m, e, fit, brier = t
+            sig = "clearly" if abs(m) > e else "not clearly"
+            side = "favorites won more often than priced" if m > 0 else "underdogs won more often than priced"
+            return f"At {lbl}: {side} by {abs(100 * m):.1f} pts ({sig} outside the noise, {n} games); Brier {brier:.4f}."
+        md.append("- " + read("the market open", o_all))
+        md.append("- " + read("the start", c_all))
+        md.append("- If the open is clearly off and the start isn't, the edge Darren expects exists but gets "
+                  "corrected before the game, so the trade is to act early. If both look the same, the first price "
+                  "isn't special.")
+    else:
+        md.append("- Not enough market-open data to compare.")
+    md.append("")
+    return md, open_calib, summary
+
+
+# ---------------------------------------------------------------- 10-11. ESPN data
+
+def parse_clock(s):
+    s = str(s or "").strip()
+    try:
+        if ":" in s:
+            m_, sec = s.split(":", 1)
+            return int(m_) * 60 + float(sec)
+        return float(s) if s else None
+    except ValueError:
+        return None
+
+
+def parse_espn_game(sport, data, start_ts):
+    comp = ((data.get("header") or {}).get("competitions") or [{}])[0]
+    teams = {}
+    for c in comp.get("competitors", []) or []:
+        teams[c.get("homeAway")] = ((c.get("team") or {}).get("abbreviation") or "").upper()
+    raw = list(data.get("plays") or [])
+    if not raw:  # NFL keeps plays inside drives
+        drives = data.get("drives") or {}
+        for d in (drives.get("previous") or []):
+            raw += d.get("plays") or []
+        if isinstance(drives.get("current"), dict):
+            raw += drives["current"].get("plays") or []
+    plen, nper = PERIOD_SECONDS[sport], REG_PERIODS[sport]
+    total = plen * nper
+    plays, n_wall = [], 0
+    for p in raw:
+        per = (p.get("period") or {}).get("number")
+        clk = parse_clock((p.get("clock") or {}).get("displayValue"))
+        hs, as_ = p.get("homeScore"), p.get("awayScore")
+        if per is None or clk is None or hs is None or as_ is None:
+            continue
+        try:
+            per, hs, as_ = int(per), int(hs), int(as_)
+        except (TypeError, ValueError):
+            continue
+        ot = per > nper
+        elapsed = total if ot else (per - 1) * plen + max(0.0, plen - clk)
+        wall = iso_ts(p.get("wallclock"))
+        if wall is not None and not (start_ts - 3600 <= wall <= start_ts + 8 * 3600):
+            wall = None
+        n_wall += wall is not None
+        plays.append({"elapsed": elapsed, "ot": ot, "hs": hs, "as": as_, "wall": wall})
+    return {"home": teams.get("home", ""), "away": teams.get("away", ""), "plays": plays,
+            "n_raw": len(raw), "n_wall": n_wall}
+
+
+def fetch_espn(rows):
+    """Play-by-play for each game, keyed by event ticker, with the Kalshi
+    market of the home and away team attached."""
+    by_ev = defaultdict(list)
+    for r in rows:
+        by_ev[r["event_ticker"]].append(r)
+    out, stats = {}, defaultdict(lambda: defaultdict(int))
+    for i, (ev, rs) in enumerate(sorted(by_ev.items()), 1):
+        if i % 500 == 0:
+            log(f"[espn] {i}/{len(by_ev)} games")
+        if len(rs) != 2:
+            continue
+        sport, eid = rs[0]["sport"], rs[0].get("espn_id")
+        st = stats[sport]
+        st["games"] += 1
+        if not eid:
+            st["no_espn_id"] += 1
+            continue
+        time.sleep(ESPN_PAUSE)
+        try:
+            resp = http.get(f"https://site.api.espn.com/apis/site/v2/sports/{ESPN_PATHS[sport]}/summary",
+                            params={"event": eid}, timeout=20)
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception as e:
+            st["fetch_error"] += 1
+            if st["fetch_error"] <= 3:
+                log(f"[espn] {sport} {eid} summary error: {e}")
+            continue
+        g = parse_espn_game(sport, data, iso_ts(rs[0]["start_utc"]))
+        if not g["plays"]:
+            st["no_plays"] += 1
+            if st["no_plays"] <= 2:
+                log(f"[espn] {sport} {eid}: no usable plays (raw plays {g['n_raw']}, top-level keys {sorted(data)[:12]})")
+            continue
+        if g["n_wall"] < 10:
+            st["no_wallclock"] += 1
+            if st["no_wallclock"] <= 2:
+                log(f"[espn] {sport} {eid}: {len(g['plays'])} plays but only {g['n_wall']} with usable wallclock")
+            continue
+        side = {}
+        for key in ("home", "away"):
+            ab = g[key]
+            names = {ab, ESPN_TO_KALSHI.get(sport, {}).get(ab, ab)}
+            for r in rs:
+                if r["team"] in names:
+                    side[key] = r
+        if len(side) == 1:  # one matched: the other market is the other team
+            k = next(iter(side))
+            other = "away" if k == "home" else "home"
+            side[other] = rs[1] if side[k] is rs[0] else rs[0]
+        if len(side) != 2 or side["home"] is side["away"]:
+            st["team_match_failed"] += 1
+            continue
+        g["home_row"], g["away_row"] = side["home"], side["away"]
+        st["usable"] += 1
+        out[ev] = g
+    for sport, st in sorted(stats.items()):
+        log(f"[espn] {sport}: " + ", ".join(f"{k} {v}" for k, v in st.items()))
+    return out, stats
+
+
+def minute_index(paths_out):
+    idx = defaultdict(list)
+    for t, ts, mins, mid in paths_out:
+        idx[t].append((ts, mid))
+    out = {}
+    for t, v in idx.items():
+        v.sort()
+        out[t] = ([a for a, _ in v], [b for _, b in v])
+    return out
+
+
+def mid_before(px, t, max_stale=300):
+    tsl, mids = px
+    i = bisect.bisect_right(tsl, t) - 1
+    if i >= 0 and t - tsl[i] <= max_stale:
+        return mids[i]
+    return None
+
+
+def mid_after(px, t, max_wait=180):
+    tsl, mids = px
+    i = bisect.bisect_left(tsl, t)
+    if i < len(tsl) and tsl[i] - t <= max_wait:
+        return mids[i]
+    return None
+
+
+def checkpoints(sport):
+    plen, nper = PERIOD_SECONDS[sport], REG_PERIODS[sport]
+    total = plen * nper
+    if sport == "nhl":
+        return [("End of 1st period", plen), ("End of 2nd period", 2 * plen), ("5 min left", total - 300)]
+    return [("End of Q1", plen), ("Halftime", 2 * plen), ("End of Q3", 3 * plen), ("5 min left", total - 300)]
+
+
+# ---------------------------------------------------------------- 10. comebacks by score
+
+def analyse_comebacks(espn, pxi, sports):
+    recs = []
+    for ev, g in espn.items():
+        sport = g["home_row"]["sport"]
+        plays = g["plays"]
+        for label, cp in checkpoints(sport):
+            state = None
+            for p in plays:
+                if not p["ot"] and p["elapsed"] <= cp:
+                    state = p
+            when = next((p["wall"] for p in plays if p["elapsed"] >= cp and p["wall"] is not None), None)
+            if when is None:
+                continue
+            hs, as_ = (state["hs"], state["as"]) if state else (0, 0)
+            if hs == as_:
+                continue
+            trail = g["home_row"] if hs < as_ else g["away_row"]
+            px = pxi.get(trail["ticker"])
+            price = mid_after(px, when, 300) if px else None
+            if price is None or not (LIVE_LO <= price <= LIVE_HI):
+                continue  # skip games already decided
+            recs.append({"sport": sport, "event": ev, "checkpoint": label, "margin": abs(hs - as_),
+                         "price": price, "won": trail["won"]})
+
+    md = ["## 10. Comebacks by score: does Kalshi price trailing teams correctly?", "",
+          "Score and game clock from ESPN play-by-play, lined up with Kalshi prices using each play's real-world time. "
+          "At each checkpoint the TRAILING team's Kalshi price is compared with how often trailing teams in that spot "
+          "actually won. Win rate above price = comebacks are underpriced (longshots too cheap, Darren's hunch). "
+          "Tied games and games already decided (trailing team under {int(LIVE_LO * 100)}¢) are left out. "
+          "One row per game per checkpoint.", "",
+          "| Sport | Checkpoint | Trailing by | Games | Avg trailing-team price | Win rate (95% CI) | Win rate − price (±1.96 SE) |",
+          "|---|---|---|---|---|---|---|"]
+    cells = []
+    for s in sports:
+        for label, _ in checkpoints(s):
+            for lo_, hi_ in MARGIN_BINS[s]:
+                v = [r for r in recs if r["sport"] == s and r["checkpoint"] == label and lo_ <= r["margin"] <= hi_]
+                if len(v) < 25:
+                    continue
+                k = sum(r["won"] for r in v)
+                wlo, whi = wilson(k, len(v))
+                d = [r["won"] - r["price"] for r in v]
+                m, e = mean(d), 1.96 * se(d)
+                flag = " ⬆" if m - e > 0 else (" ⬇" if m + e < 0 else "")
+                rng = f"{lo_}+" if hi_ >= 999 else (f"{lo_}" if lo_ == hi_ else f"{lo_}–{hi_}")
+                cells.append((s, label, rng, len(v), mean([r["price"] for r in v]), k / len(v), m, e))
+                md.append(f"| {s} | {label} | {rng} | {len(v)} | {pct(mean([r['price'] for r in v]))} | "
+                          f"{pct(k / len(v))} ({pct(wlo)}–{pct(whi)}) | {pts(m)} (±{100 * e:.1f}){flag} |")
+    md += ["", "⬆ = trailing teams won clearly MORE often than priced (comebacks underpriced). "
+           "⬇ = clearly less often (comebacks overpriced).", ""]
+
+    md += ["### All margins together, by checkpoint", "",
+           "| Sport | Checkpoint | Games | Avg trailing-team price | Win rate | Win rate − price (±1.96 SE) |",
+           "|---|---|---|---|---|---|"]
+    pooled = []
+    for s in sports + ["all"]:
+        labels = [l for l, _ in checkpoints(s)] if s != "all" else ["End of Q1 / 1st period", "Halftime / 2nd period",
+                                                                     "5 min left"]
+        for label in labels:
+            if s == "all":
+                alias = {"End of Q1 / 1st period": {"End of Q1", "End of 1st period"},
+                         "Halftime / 2nd period": {"Halftime", "End of 2nd period"},
+                         "5 min left": {"5 min left"}}[label]
+                v = [r for r in recs if r["checkpoint"] in alias]
+            else:
+                v = [r for r in recs if r["sport"] == s and r["checkpoint"] == label]
+            if len(v) < 25:
+                continue
+            d = [r["won"] - r["price"] for r in v]
+            m, e = mean(d), 1.96 * se(d)
+            pooled.append((s, label, len(v), m, e))
+            flag = " ⬆" if m - e > 0 else (" ⬇" if m + e < 0 else "")
+            md.append(f"| {s} | {label} | {len(v)} | {pct(mean([r['price'] for r in v]))} | "
+                      f"{pct(mean([r['won'] for r in v]))} | {pts(m)} (±{100 * e:.1f}){flag} |")
+    md.append("")
+    return md, recs, cells, pooled
+
+
+# ---------------------------------------------------------------- 11. score volatility
+
+def score_events(espn, pxi):
+    evs, lag_sums = [], defaultdict(lambda: defaultdict(list))
+    for ev, g in espn.items():
+        sport = g["home_row"]["sport"]
+        total = PERIOD_SECONDS[sport] * REG_PERIODS[sport]
+        prev = None
+        for p in g["plays"]:
+            cur = (p["hs"], p["as"])
+            if prev is not None and cur != prev and sum(cur) > sum(prev):
+                dh, da = cur[0] - prev[0], cur[1] - prev[1]
+                if (dh > 0) != (da > 0) and p["wall"] is not None:
+                    row = g["home_row"] if dh > 0 else g["away_row"]
+                    px = pxi.get(row["ticker"])
+                    t = p["wall"]
+                    pb = mid_before(px, t - REACT_BEFORE) if px else None
+                    pa = mid_after(px, t + REACT_AFTER) if px else None
+                    if pb is not None and pa is not None and LIVE_LO <= pb <= LIVE_HI:
+                        pf = mid_after(px, t + REACT_FOLLOW, 300)
+                        frac = p["elapsed"] / total
+                        phase = ("Overtime" if p["ot"] else "Last 5 min" if p["elapsed"] >= total - 300
+                                 else "First half" if frac < 0.5 else "Second half")
+                        evs.append({"sport": sport, "event": ev, "pts": max(dh, da), "phase": phase,
+                                    "pb": pb, "pa": pa, "pf": pf, "jump": pa - pb, "won": row["won"]})
+                        # timing check: average price change in each minute around the play
+                        for k in range(-3, 7):
+                            a_ = mid_after(px, t + (k - 1) * 60, 90)
+                            b_ = mid_after(px, t + k * 60, 90)
+                            if a_ is not None and b_ is not None:
+                                lag_sums[sport][k].append(b_ - a_)
+            prev = cur
+    return evs, lag_sums
+
+
+def analyse_reaction(evs, lag_sums, sports):
+    md = ["## 11. Score volatility: does the price move the right amount when someone scores?", "",
+          "Every score change with a usable timestamp, while the game was still in doubt "
+          f"(scoring team's price between {int(LIVE_LO * 100)}¢ and {int(LIVE_HI * 100)}¢ before the play). "
+          f"Jump = scoring team's price {REACT_AFTER // 60} min after the play minus {REACT_BEFORE // 60} min before. "
+          "Prices are bid/ask midpoints from minute data.", ""]
+
+    md += ["### Timing check: does the jump show up right after the ESPN timestamp?", "",
+           "Average change in the scoring team's price in each minute around the play. The biggest number should be "
+           "at minute 0 or +1. If it shows up several minutes early or late, ESPN's clock and Kalshi's are out of line "
+           "and the tables below are less reliable.", "",
+           "| Sport | " + " | ".join(f"{k:+d} min" for k in range(-3, 7)) + " |", "|---|" + "---|" * 10]
+    for s in sports:
+        if lag_sums.get(s):
+            md.append(f"| {s} | " + " | ".join(cents(mean(lag_sums[s][k])) if lag_sums[s][k] else "—"
+                                              for k in range(-3, 7)) + " |")
+    md.append("")
+
+    md += ["### How volatile is the score, and how hard does the price react?", "",
+           "| Sport | Games | Score changes per game | Avg points per score | Avg jump | Avg jump per point: first half | "
+           "second half | last 5 min |", "|---|---|---|---|---|---|---|---|"]
+    for s in sports:
+        v = [e for e in evs if e["sport"] == s]
+        if not v:
+            continue
+        ng = len({e["event"] for e in v})
+        per_pt = {ph: mean([e["jump"] / e["pts"] for e in v if e["phase"] == ph])
+                  for ph in ("First half", "Second half", "Last 5 min")}
+        md.append(f"| {s} | {ng} | {len(v) / ng:.1f} | {mean([e['pts'] for e in v]):.2f} | {cents(mean([e['jump'] for e in v]))} | "
+                  f"{cents(per_pt['First half'])} | {cents(per_pt['Second half'])} | {cents(per_pt['Last 5 min'])} |")
+    md += ["", "Score changes per game only counts plays with a usable timestamp while the game was in doubt.", ""]
+
+    md += ["### Was the jump the right size?", "",
+           "Two checks, both clustered by game:", "",
+           "- **Outcome slope:** regress (result − price after the jump) on the jump. Below 0 = bigger jumps are "
+           "followed by teams winning LESS than their new price (overreaction). Above 0 = underreaction.",
+           f"- **Follow-through slope:** regress the price change from {REACT_AFTER // 60} to {REACT_FOLLOW // 60} min "
+           "after the play on the jump. Below 0 = the price drifts back (overreaction); above 0 = it keeps moving "
+           "(underreaction).", "",
+           "| Sport | Plays | Games | Outcome slope (±1.96 SE) | Follow-through slope (±1.96 SE) | Read |",
+           "|---|---|---|---|---|---|"]
+    fits = {}
+    for s in sports + ["all"]:
+        v = [e for e in evs if s == "all" or e["sport"] == s]
+        f1 = cluster_ols([e["jump"] for e in v], [e["won"] - e["pa"] for e in v], [e["event"] for e in v])
+        vf = [e for e in v if e["pf"] is not None]
+        f2 = cluster_ols([e["jump"] for e in vf], [e["pf"] - e["pa"] for e in vf], [e["event"] for e in vf])
+        if not f1:
+            continue
+        fits[s] = (f1, f2)
+
+        def sig(f):
+            return f and abs(f[1]) > 1.96 * f[2]
+        over = [f for f in (f1, f2) if sig(f) and f[1] < 0]
+        under = [f for f in (f1, f2) if sig(f) and f[1] > 0]
+        read = ("overreacts" if over and not under else "underreacts" if under and not over
+                else "mixed" if over and under else "no clear mis-sizing")
+        md.append(f"| {s} | {f1[3]} | {f1[4]} | {f1[1]:+.2f} (±{1.96 * f1[2]:.2f}) | "
+                  f"{(f'{f2[1]:+.2f} (±{1.96 * f2[2]:.2f})') if f2 else '—'} | {read} |")
+    md.append("")
+
+    md += ["### By size of the jump", "",
+           "| Sport | Jump | Plays | Games | Avg price after | Win rate | Win rate − price after (±1.96 SE, clustered) | "
+           "Avg follow-through |", "|---|---|---|---|---|---|---|---|"]
+    binned = []
+    for s in sports + ["all"]:
+        for lo_, hi_ in JUMP_BINS:
+            v = [e for e in evs if (s == "all" or e["sport"] == s) and lo_ <= e["jump"] < hi_]
+            if len(v) < 50:
+                continue
+            m, sev = cluster_mean([e["won"] - e["pa"] for e in v], [e["event"] for e in v])
+            fol = [e["pf"] - e["pa"] for e in v if e["pf"] is not None]
+            label = "fell" if hi_ <= 0 else (f"{int(lo_ * 100)}–{int(hi_ * 100)}¢" if hi_ < 1 else f"{int(lo_ * 100)}¢+")
+            binned.append((s, label, len(v), m, 1.96 * sev))
+            flag = " ⬆" if m - 1.96 * sev > 0 else (" ⬇" if m + 1.96 * sev < 0 else "")
+            md.append(f"| {s} | {label} | {len(v)} | {len({e['event'] for e in v})} | {pct(mean([e['pa'] for e in v]))} | "
+                      f"{pct(mean([e['won'] for e in v]))} | {pts(m)} (±{100 * 1.96 * sev:.1f}){flag} | {cents(mean(fol))} |")
+    md += ["", "\"Fell\" = the scoring team's price went down anyway (another score or noise inside the window).", ""]
+    return md, fits, binned
+
+
+def plain_read_scores(pooled, fits, espn_stats):
+    md = ["### Plain-language read for sections 10–11", ""]
+    usable = {s: st.get("usable", 0) for s, st in espn_stats.items()}
+    md.append("- Games with usable ESPN play-by-play: " + ", ".join(f"{s.upper()} {n}/{espn_stats[s]['games']}"
+                                                                    for s, n in sorted(usable.items())) + ".")
+    up = [p for p in pooled if p[0] == "all" and p[3] - p[4] > 0]
+    down = [p for p in pooled if p[0] == "all" and p[3] + p[4] < 0]
+    if pooled:
+        md.append(f"- Comebacks: of {len([p for p in pooled if p[0] == 'all'])} all-sport checkpoints, {len(up)} show "
+                  f"trailing teams winning clearly more often than priced and {len(down)} clearly less often.")
+    if "all" in fits:
+        f1, f2 = fits["all"]
+        md.append(f"- Reaction to scoring (all sports): outcome slope {f1[1]:+.2f} (±{1.96 * f1[2]:.2f})"
+                  + (f", follow-through slope {f2[1]:+.2f} (±{1.96 * f2[2]:.2f})" if f2 else "")
+                  + ". Below zero = overreaction to scores, above zero = underreaction, "
+                  "inside the ± range = the market sizes its reaction about right.")
+    md.append("- Check the timing table first: if the jump doesn't land at minute 0 or +1, the score-to-price lineup "
+              "is off and section 11 should be read with caution.")
+    md.append("- No fees included. An edge smaller than about 2¢ per contract is unlikely to survive Kalshi's taker fee.")
+    md.append("")
+    return md
+
+
+# ---------------------------------------------------------------- 9-11 charts
+
+def charts_new(open_calib, pre_summary, cells, binned, lag_sums, sports):
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if open_calib or pre_summary:
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+        if open_calib:
+            ax = axes[0]
+            ax.errorbar([100 * c[0] for c in open_calib], [100 * c[1] for c in open_calib],
+                        yerr=[[100 * (c[1] - c[2]) for c in open_calib], [100 * (c[3] - c[1]) for c in open_calib]],
+                        fmt="o-", label="market open")
+            ax.plot([0, 100], [0, 100], "k--", lw=1, label="perfect calibration")
+            ax.set_xlabel("Kalshi price at market open (¢)")
+            ax.set_ylabel("actual win rate (%)")
+            ax.set_title("Calibration at the true market open")
+            ax.grid(alpha=0.3)
+            ax.legend()
+        ax = axes[1]
+        for i, s in enumerate(sports + ["all"]):
+            pts_ = [(j, pre_summary[(s, p)]) for j, p in enumerate(PREGAME_POINTS) if (s, p) in pre_summary]
+            if pts_:
+                ax.errorbar([j + 0.08 * (i - 1.5) for j, _ in pts_], [100 * t[1] for _, t in pts_],
+                            yerr=[100 * t[2] for _, t in pts_], fmt="o-", label=s.upper(), capsize=3)
+        ax.axhline(0, color="k", lw=1)
+        ax.set_xticks(range(len(PREGAME_POINTS)))
+        ax.set_xticklabels(PREGAME_POINTS, fontsize=8)
+        ax.set_ylabel("favorite win rate − price (pts)")
+        ax.set_title("Is the favorite mispriced, and does it change before the game?")
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(OUT_DIR / "pregame_open_vs_start.png", dpi=130)
+        plt.close(fig)
+
+    if cells:
+        cs_ = sorted({c[0] for c in cells})
+        fig, axes = plt.subplots(1, len(cs_), figsize=(5 * len(cs_), 4.8), squeeze=False)
+        for ax, s in zip(axes[0], cs_):
+            for label in [l for l, _ in checkpoints(s)]:
+                v = [c for c in cells if c[0] == s and c[1] == label]
+                if v:
+                    ax.errorbar([100 * c[4] for c in v], [100 * c[5] for c in v], yerr=[100 * c[7] for c in v],
+                                fmt="o", label=label, capsize=2)
+            ax.plot([0, 60], [0, 60], "k--", lw=1)
+            ax.set_xlim(0, 60)
+            ax.set_ylim(0, 60)
+            ax.set_xlabel("trailing team's Kalshi price (¢)")
+            ax.set_ylabel("trailing team's actual win rate (%)")
+            ax.set_title(f"{s.upper()}: above the line = comebacks underpriced")
+            ax.grid(alpha=0.3)
+            ax.legend(fontsize=7)
+        fig.tight_layout()
+        fig.savefig(OUT_DIR / "comebacks_by_score.png", dpi=130)
+        plt.close(fig)
+
+    if binned or lag_sums:
+        fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
+        for s in sports:
+            if lag_sums.get(s):
+                ks = [k for k in range(-3, 7) if lag_sums[s][k]]
+                axes[0].plot(ks, [100 * mean(lag_sums[s][k]) for k in ks], "o-", label=s.upper())
+        axes[0].axvline(0, color="k", lw=0.8)
+        axes[0].set_xlabel("minutes after the scoring play (ESPN timestamp)")
+        axes[0].set_ylabel("avg price change that minute (¢)")
+        axes[0].set_title("Timing check: when does the price react?")
+        axes[0].grid(alpha=0.3)
+        axes[0].legend()
+        labels = [b[1] for b in binned if b[0] == "all"]
+        for i, s in enumerate(sports + ["all"]):
+            v = [b for b in binned if b[0] == s]
+            if v:
+                xs = [labels.index(b[1]) + 0.1 * (i - 1.5) for b in v if b[1] in labels]
+                axes[1].errorbar(xs, [100 * b[3] for b in v if b[1] in labels],
+                                 yerr=[100 * b[4] for b in v if b[1] in labels], fmt="o", label=s.upper(), capsize=3)
+        axes[1].axhline(0, color="k", lw=1)
+        axes[1].set_xticks(range(len(labels)))
+        axes[1].set_xticklabels(labels)
+        axes[1].set_xlabel("scoring team's price jump")
+        axes[1].set_ylabel("win rate − price after jump (pts)")
+        axes[1].set_title("Below 0 = overreaction, above 0 = underreaction")
+        axes[1].grid(alpha=0.3)
+        axes[1].legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(OUT_DIR / "score_reaction.png", dpi=130)
+        plt.close(fig)
+
+
+def run_new_sections(rows, paths_out):
+    """Sections 9-11. Returns markdown lines."""
+    sports = sorted({r["sport"] for r in rows})
+    md = []
+    try:
+        pre = fetch_pregame(rows)
+        recs = pregame_records(rows, pre)
+        with open(OUT_DIR / "pregame_points.csv", "w", newline="") as f:
+            if recs:
+                w = csv.DictWriter(f, fieldnames=list(recs[0].keys()))
+                w.writeheader()
+                w.writerows(recs)
+        pmd, open_calib, pre_summary = analyse_pregame(recs, sports)
+        md += pmd
+    except Exception as e:
+        log(f"Section 9 FAILED: {type(e).__name__}: {e}\n{traceback.format_exc()}")
+        md += ["## 9. Market-open test", "", f"Failed: {type(e).__name__}: {e}. See debug.txt.", ""]
+        open_calib, pre_summary = [], {}
+    try:
+        espn, espn_stats = fetch_espn(rows)
+        pxi = minute_index(paths_out)
+        cmd, crecs, cells, pooled = analyse_comebacks(espn, pxi, sports)
+        evs, lag_sums = score_events(espn, pxi)
+        with gzip.open(OUT_DIR / "score_events.csv.gz", "wt", newline="") as f:
+            if evs:
+                w = csv.DictWriter(f, fieldnames=list(evs[0].keys()))
+                w.writeheader()
+                w.writerows(evs)
+        rmd, fits, binned = analyse_reaction(evs, lag_sums, sports)
+        md += cmd + rmd + plain_read_scores(pooled, fits, espn_stats)
+    except Exception as e:
+        log(f"Sections 10-11 FAILED: {type(e).__name__}: {e}\n{traceback.format_exc()}")
+        md += ["## 10–11. Score-based tests", "", f"Failed: {type(e).__name__}: {e}. See debug.txt.", ""]
+        cells, binned, lag_sums = [], [], {}
+    try:
+        charts_new(open_calib, pre_summary, cells, binned, lag_sums, sports)
+    except Exception as e:
+        log(f"Section 9-11 charts FAILED: {e}")
+    md += ["![open vs start](pregame_open_vs_start.png)", "", "![comebacks by score](comebacks_by_score.png)", "",
+           "![score reaction](score_reaction.png)", ""]
+    return md
+
+
 # ---------------------------------------------------------------- main
 
 def write_outputs(rows, paths_out):
@@ -1029,6 +1831,7 @@ def main():
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         dyn_md, dyn_charts = analyse_dynamics(rows, paths_out)
         md += dyn_md
+        md += run_new_sections(rows, paths_out)
         md += ["## Charts", "", "![dip rates](dip_rate_vs_fair.png)", "", "![snap-back](snapback.png)", "",
                "![calibration](opening_calibration.png)", "", "![examples](example_paths.png)", ""] + dyn_charts
         charts(groups, test2, test3, calib, rows, paths_out)

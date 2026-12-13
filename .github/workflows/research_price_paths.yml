@@ -8,12 +8,16 @@ on:
         default: "nba,nhl,nfl"
         required: false
       max_games_per_sport:
-        description: "Random sample size per sport (more = slower; ~4 Kalshi calls per game)"
-        default: "500"
+        description: "Max games per sport (more = slower; ~6 Kalshi calls + 1 ESPN call per game)"
+        default: "2000"
         required: false
       lookback_days:
         description: "How far back to pull finished games"
         default: "450"
+        required: false
+      end_date:
+        description: "End of the lookback window, YYYY-MM-DD (blank = today). 2026-11-05 reproduces the 3,744-game sample."
+        default: "2026-11-05"
         required: false
 
 concurrency:
@@ -26,7 +30,7 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v5
 
@@ -42,6 +46,7 @@ jobs:
           RESEARCH_SPORTS: ${{ inputs.sports }}
           MAX_GAMES_PER_SPORT: ${{ inputs.max_games_per_sport }}
           LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+          RESEARCH_END_DATE: ${{ inputs.end_date }}
         run: python research_price_paths.py
 
       - name: Commit summary and charts
