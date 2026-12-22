@@ -66,7 +66,7 @@ July/August when ESPN can't be matched).
 Sections 6-8 (timing and comebacks): when in the game prices move, how often
 a team that pulled ahead falls back to its opening price compared with a fair
 market, and how often teams that reached 80/90/95/98 cents still lost.
-Sections 9-11 (added Dec 2026, from Darren McCarley's feedback):
+Sections 9-11 (added Dec 2026):
   9.  True opening price: hourly quotes from the moment Kalshi listed the game
       (market open_time) to the start. Is the first price worse calibrated
       than the last? Plus how the line moves between the two.
@@ -1298,7 +1298,7 @@ def analyse_pregame(recs, sports):
             return f"At {lbl}: {side} by {abs(100 * m):.1f} pts ({sig} outside the noise, {n} games); Brier {brier:.4f}."
         md.append("- " + read("the market open", o_all))
         md.append("- " + read("the start", c_all))
-        md.append("- If the open is clearly off and the start isn't, the edge Darren expects exists but gets "
+        md.append("- If the open is clearly off and the start isn't, an early-price edge exists but gets "
                   "corrected before the game, so the trade is to act early. If both look the same, the first price "
                   "isn't special.")
     else:
@@ -1499,8 +1499,8 @@ def analyse_comebacks(espn, pxi, sports):
     md = ["## 10. Comebacks by score: does Kalshi price trailing teams correctly?", "",
           "Score and game clock from ESPN play-by-play, lined up with Kalshi prices using each play's real-world time. "
           "At each checkpoint the TRAILING team's Kalshi price is compared with how often trailing teams in that spot "
-          "actually won. Win rate above price = comebacks are underpriced (longshots too cheap, Darren's hunch). "
-          "Tied games and games already decided (trailing team under {int(LIVE_LO * 100)}¢) are left out. "
+          "actually won. Win rate above price = comebacks are underpriced (longshots too cheap). "
+          f"Tied games and games already decided (trailing team under {int(LIVE_LO * 100)}¢) are left out. "
           "One row per game per checkpoint.", "",
           "| Sport | Checkpoint | Trailing by | Games | Avg trailing-team price | Win rate (95% CI) | Win rate − price (±1.96 SE) |",
           "|---|---|---|---|---|---|---|"]

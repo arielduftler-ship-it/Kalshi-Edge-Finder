@@ -332,11 +332,11 @@ Follows the team favored at the open. "Moved toward winner" counts games where t
 
 - At the market open: favorites won more often than priced by 1.0 pts (not clearly outside the noise, 3119 games); Brier 0.2246.
 - At the start: underdogs won more often than priced by 1.1 pts (not clearly outside the noise, 3475 games); Brier 0.2203.
-- If the open is clearly off and the start isn't, the edge Darren expects exists but gets corrected before the game, so the trade is to act early. If both look the same, the first price isn't special.
+- If the open is clearly off and the start isn't, an early-price edge exists but gets corrected before the game, so the trade is to act early. If both look the same, the first price isn't special.
 
 ## 10. Comebacks by score: does Kalshi price trailing teams correctly?
 
-Score and game clock from ESPN play-by-play, lined up with Kalshi prices using each play's real-world time. At each checkpoint the TRAILING team's Kalshi price is compared with how often trailing teams in that spot actually won. Win rate above price = comebacks are underpriced (longshots too cheap, Darren's hunch). Tied games and games already decided (trailing team under {int(LIVE_LO * 100)}¢) are left out. One row per game per checkpoint.
+Score and game clock from ESPN play-by-play, lined up with Kalshi prices using each play's real-world time. At each checkpoint the TRAILING team's Kalshi price is compared with how often trailing teams in that spot actually won. Win rate above price = comebacks are underpriced (longshots too cheap). Tied games and games already decided (trailing team under 3¢) are left out. One row per game per checkpoint.
 
 | Sport | Checkpoint | Trailing by | Games | Avg trailing-team price | Win rate (95% CI) | Win rate − price (±1.96 SE) |
 |---|---|---|---|---|---|---|
