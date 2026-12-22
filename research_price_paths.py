@@ -1206,7 +1206,7 @@ def analyse_pregame(recs, sports):
           "\"Market open\" = each team's first usable quote after Kalshi listed the game (hourly data; "
           f"markets listed more than {PREGAME_MAX_DAYS} days early start from day −{PREGAME_MAX_DAYS}). "
           "There is no sportsbook line from that moment, so each price is judged against the actual results.", "",
-          "- **Favorite win − price:** above zero = favorites were too cheap (your H1 says the opposite: underdogs too cheap).",
+          "- **Favorite win − price:** above zero = favorites were too cheap (the fan-bias hypothesis predicts the opposite: underdogs too cheap).",
           "- **Calibration slope:** regress win/loss on price. 1.0 = perfectly calibrated. Above 1 = favorites too cheap "
           "and underdogs too expensive; below 1 = the classic favorite–longshot bias (longshots too expensive). "
           "Clustered by game.",

@@ -280,7 +280,7 @@ Teams whose price first reached each level, at any point in the game, and how of
 
 "Market open" = each team's first usable quote after Kalshi listed the game (hourly data; markets listed more than 30 days early start from day −30). There is no sportsbook line from that moment, so each price is judged against the actual results.
 
-- **Favorite win − price:** above zero = favorites were too cheap (your H1 says the opposite: underdogs too cheap).
+- **Favorite win − price:** above zero = favorites were too cheap (the fan-bias hypothesis predicts the opposite: underdogs too cheap).
 - **Calibration slope:** regress win/loss on price. 1.0 = perfectly calibrated. Above 1 = favorites too cheap and underdogs too expensive; below 1 = the classic favorite–longshot bias (longshots too expensive). Clustered by game.
 - **Brier score:** average squared error of the price as a forecast. Lower = more accurate.
 - **Buy at ask P&L:** buy that side at the quoted ask and hold to settlement, per contract, before fees.
