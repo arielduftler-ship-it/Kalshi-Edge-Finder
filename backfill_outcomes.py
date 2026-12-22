@@ -15,13 +15,15 @@ Run periodically (daily is fine — settled games don't un-settle):
 """
 
 import csv
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from espn_client import ESPNClient
 import team_aliases
 
 LOG_PATH = Path(__file__).parent / "data" / "scan_log.csv"
+ET = ZoneInfo("America/New_York")
 
 
 def _team_matches(logged_team: str, sport: str, espn_team_name: str) -> bool:
@@ -38,24 +40,33 @@ def _team_matches(logged_team: str, sport: str, espn_team_name: str) -> bool:
     return bool(nickname) and nickname in team_aliases.normalize(espn_team_name)
 
 
-def find_result(espn: ESPNClient, sport: str, date_str: str, team_name: str):
-    """Search the scan date and the following day (a night game can finish
-    after midnight UTC) for a completed game involving team_name."""
-    scan_date = datetime.strptime(date_str, "%Y%m%d")
-    for offset in (0, 1):
-        date = (scan_date + timedelta(days=offset)).strftime("%Y%m%d")
-        try:
-            games = espn.get_scoreboard(sport, date)
-        except Exception as e:
-            print(f"ESPN fetch failed for {sport} {date}: {e}")
+def game_day(timestamp: str) -> str:
+    """The US Eastern calendar day of a game, as 'YYYYMMDD'. ESPN files games
+    under their US date, but the log stores UTC, where a 7:30pm ET game already
+    carries the next day's date. Date-only values (older rows) are used as is."""
+    if len(timestamp) <= 10:
+        return timestamp.replace("-", "")
+    dt = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    return dt.astimezone(ET).strftime("%Y%m%d")
+
+
+def find_result(espn: ESPNClient, sport: str, date_str: str, team_name: str, game_label: str):
+    """'yes'/'no' for whether team_name won the logged game, or None if ESPN has
+    no finished game for it. Searches only the game's own date and requires BOTH
+    teams in game_label ('Away @ Home') to match, so a team's next game can
+    never be mistaken for the logged one."""
+    away, home = game_label.split(" @ ", 1)
+    try:
+        games = espn.get_scoreboard(sport, date_str)
+    except Exception as e:
+        print(f"ESPN fetch failed for {sport} {date_str}: {e}")
+        return None
+    for g in games:
+        if not (g["completed"] and _team_matches(home, sport, g["home_team"])
+                and _team_matches(away, sport, g["away_team"])):
             continue
-        for g in games:
-            if not g["completed"]:
-                continue
-            if _team_matches(team_name, sport, g["home_team"]):
-                return "yes" if g["home_won"] else "no"
-            if _team_matches(team_name, sport, g["away_team"]):
-                return "yes" if g["away_won"] else "no"
+        won = g["home_won"] if team_name == home else g["away_won"]
+        return "yes" if won else "no"
     return None
 
 
@@ -84,8 +95,7 @@ def backfill():
         # this column existed fall back to scan_timestamp, which is only
         # reliable for same-day signals.
         date_source = row.get("game_time") or row["scan_timestamp"]
-        search_date = date_source[:10].replace("-", "")  # 'YYYY-MM-DD...' -> 'YYYYMMDD'
-        result = find_result(espn, row["sport"], search_date, row["team"])
+        result = find_result(espn, row["sport"], game_day(date_source), row["team"], row["game_label"])
         if result:
             row["outcome"] = result
             updated += 1

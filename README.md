@@ -67,9 +67,8 @@ it now checks whichever team is favored.
 ## Limitations
 
 - **Few live signals so far.** Three signals are too few to say whether the
-  scanner makes money, and two of them were logged after the game had started.
-- **Games in progress are not filtered out.** The scan can include games that
-  started in the last 12 hours, when prices reflect the score.
+  scanner makes money, and two of them were logged after the game had started
+  (the scanner now skips those games).
 - **The sportsbook benchmark is not the true probability.** The scanner
   measures disagreement between two markets, and either one could be wrong.
 - **Thin markets are hard to trade.** Paper trades assume a fill at the quoted

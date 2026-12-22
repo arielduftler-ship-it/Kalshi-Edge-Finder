@@ -8,7 +8,8 @@ below 50%, clearing a 1% net edge after fees/spread). Each game is checked on
 its favored team's own Kalshi market. Every other matched game -- a
 correctly-priced favorite, an overpriced underdog, anything below threshold
 -- is evaluated but not written, so the log only ever contains bets worth
-looking at. Run this daily (see .github/workflows/daily_scan.yml).
+looking at. Games that have already started are skipped, since their prices
+reflect the score. Run this daily (see .github/workflows/daily_scan.yml).
 
 The "fair" probability is a sharp-weighted consensus across exchanges and
 sharp-leaning books (see devig.sharp_weighted_consensus). Games where only
@@ -278,7 +279,7 @@ def run_scan():
             writer.writeheader()
 
         for sport, series_ticker in SERIES_TICKERS.items():
-            counts = {"games_from_book": 0, "outside_window": 0, "no_market_matched": 0,
+            counts = {"games_from_book": 0, "started": 0, "outside_window": 0, "no_market_matched": 0,
                       "no_sharp_benchmark": 0, "date_unverified": 0, "matched_not_signal": 0,
                       "already_logged": 0, "signals": 0}
             books_seen = {}    # bookmaker key -> how many in-window games it quoted
@@ -299,9 +300,13 @@ def run_scan():
                 if d is None:
                     continue  # can't tell when it is -- skip rather than guess
                 commence_dt = datetime.fromisoformat(g["commence_time"].replace("Z", "+00:00"))
-                if now - timedelta(hours=12) <= commence_dt <= window_end:
+                if commence_dt <= now:
+                    # Already under way: both prices now reflect the score, so a
+                    # gap says nothing about pregame mispricing.
+                    counts["started"] += 1
+                elif commence_dt <= window_end:
                     games.append(g)
-            counts["outside_window"] = len(all_games) - len(games)
+            counts["outside_window"] = len(all_games) - len(games) - counts["started"]
             if odds_client.last_requests_remaining is not None:
                 debug_lines.append(f"[{sport}] Odds API credits: {odds_client.last_requests_used} used, "
                                    f"{odds_client.last_requests_remaining} remaining this month")
@@ -408,7 +413,8 @@ def run_scan():
                       f"(favorite @ {sig.kalshi_price:.2f})")
 
             debug_lines.append(
-                f"[{sport}] {len(all_games)} games from book ({counts['outside_window']} outside the "
+                f"[{sport}] {len(all_games)} games from book ({counts['started']} already started, "
+                f"{counts['outside_window']} outside the "
                 f"{SPORT_WINDOW_DAYS.get(sport, 8)}-day window, skipped), {len(kalshi_market_groups)} Kalshi events open, "
                 f"{counts['no_sharp_benchmark']} skipped (no exchange/sharp book quoted them), "
                 f"{counts['no_market_matched']} had no matching Kalshi event, "
