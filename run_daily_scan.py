@@ -3,8 +3,9 @@ run_daily_scan.py
 
 Pulls live sportsbook odds + Kalshi market prices for NFL/NBA/NHL, and logs a
 row to data/scan_log.csv only for games that are actual underpriced-favorite
-signals (a real favorite per the benchmark, priced by Kalshi below 50%,
-clearing a 1% net edge after fees/spread). Every other matched game -- a
+signals (a home team that is a real favorite per the benchmark, priced by
+Kalshi below 50%, clearing a 1% net edge after fees/spread). Only the home
+team's market is checked, so away favorites are not logged. Every other matched game -- a
 correctly-priced favorite, an overpriced underdog, anything below threshold
 -- is evaluated but not written, so the log only ever contains bets worth
 looking at. Run this daily (see .github/workflows/daily_scan.yml).

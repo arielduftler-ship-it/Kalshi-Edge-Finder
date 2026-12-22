@@ -24,9 +24,9 @@ Price used: the bid/ask midpoint at each minute's close (minutes with a
 missing side or a spread wider than MAX_SPREAD are skipped). Using minute
 closes slightly understates how deep intra-minute dips went.
 
-The three tests
----------------
-1. Descriptive (your original question): how often does a team drop 3/5/10/15
+The core tests (sections 1-3 of the summary)
+--------------------------------------------
+1. Descriptive: how often does a team drop 3/5/10/15
    points below its opening price, how often does it never drop below at all,
    and how often do eventual WINNERS dip along the way.
 
@@ -58,7 +58,15 @@ Outputs (data/research/):
   market_summary.csv    one row per market (team contract) studied
   research_summary.md   all tables plus a plain-language read
   dip_rate_vs_fair.png, snapback.png, opening_calibration.png, example_paths.png,
-  when_prices_move.png, comebacks.png
+  when_prices_move.png, comebacks.png, pregame_open_vs_start.png,
+  comebacks_by_score.png, score_reaction.png
+  debug.txt             counts of what was skipped and why
+  Uploaded as an Actions artifact, not committed, to keep the repo small:
+  paths.csv.gz          minute-by-minute mids
+  pregame_points.csv, score_events.csv.gz
+
+Section 4 checks whether the last pregame price is well calibrated, and
+section 5 checks the scanner's own logged signals.
 
 Preseason and exhibition games are excluded (ESPN season type; NFL games in
 July/August when ESPN can't be matched).
@@ -66,7 +74,7 @@ July/August when ESPN can't be matched).
 Sections 6-8 (timing and comebacks): when in the game prices move, how often
 a team that pulled ahead falls back to its opening price compared with a fair
 market, and how often teams that reached 80/90/95/98 cents still lost.
-Sections 9-11 (added Dec 2026):
+Sections 9-11:
   9.  True opening price: hourly quotes from the moment Kalshi listed the game
       (market open_time) to the start. Is the first price worse calibrated
       than the last? Plus how the line moves between the two.
@@ -77,18 +85,13 @@ Sections 9-11 (added Dec 2026):
   11. Score volatility: for every score change, the scoring team's price
       jump, whether teams then win as often as the new price says (outcome
       slope), and whether the price drifts back (follow-through slope).
-  Extra outputs: pregame_points.csv, score_events.csv.gz (artifact only),
-  pregame_open_vs_start.png, comebacks_by_score.png, score_reaction.png.
-  RESEARCH_END_DATE (YYYY-MM-DD) fixes the end of the lookback window so a
-  re-run studies the same games.
-  debug.txt             counts of what was skipped and why
-  paths.csv.gz          minute-by-minute mids (uploaded as an Actions artifact,
-                        not committed, to keep the repo small)
 
 Config via environment variables (the workflow sets these from its inputs):
   RESEARCH_SPORTS        default "nba,nhl,nfl"
   MAX_GAMES_PER_SPORT    default 500 (random sample, fixed seed)
   LOOKBACK_DAYS          default 450
+  RESEARCH_END_DATE      YYYY-MM-DD, default today. Fixes the end of the
+                         lookback window so a re-run studies the same games.
   RESEARCH_SEED          default 42
 """
 
@@ -124,7 +127,8 @@ MAX_GAMES_PER_SPORT = int(os.environ.get("MAX_GAMES_PER_SPORT", "500"))
 LOOKBACK_DAYS = int(os.environ.get("LOOKBACK_DAYS", "450"))
 SEED = int(os.environ.get("RESEARCH_SEED", "42"))
 # Fixes the end of the lookback window so a re-run studies the same games.
-# Blank = today. The Nov 5, 2026 run (3,744 games) used end date 2026-11-05.
+# Blank = today. The published 3,475-game sample uses end date 2026-11-05
+# with MAX_GAMES_PER_SPORT=2000.
 END_DATE = os.environ.get("RESEARCH_END_DATE", "").strip()
 
 PREGAME_MINUTES = 60          # look this far before start for the opening price

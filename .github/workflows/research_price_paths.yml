@@ -16,7 +16,7 @@ on:
         default: "450"
         required: false
       end_date:
-        description: "End of the lookback window, YYYY-MM-DD (blank = today). 2026-11-05 reproduces the 3,744-game sample."
+        description: "End of the lookback window, YYYY-MM-DD (blank = today). 2026-11-05 matches the published 3,475-game sample."
         default: "2026-11-05"
         required: false
 
