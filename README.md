@@ -51,10 +51,9 @@ Once a day the scanner:
 2. Removes the bookmaker's margin from each line and combines the books into
    one fair probability, weighted heavily toward exchanges and sharp books.
    Games quoted only by soft books are skipped.
-3. Matches each game to Kalshi's "home team wins" market.
-4. Logs the home team if the benchmark makes it the favorite, Kalshi prices it
-   below 50¢, and at least a 1% edge is left after the fee and spread. Each
-   game is logged once.
+3. Finds the Kalshi market for the team the benchmark favors, home or away.
+4. Logs that team if Kalshi prices it below 50¢ and at least a 1% edge is left
+   after the fee and spread. Each game is logged once.
 
 Signals go to [`data/scan_log.csv`](data/scan_log.csv). A separate paper-trading
 step, run on demand, settles them with flat and fractional Kelly sizing. No real
@@ -62,14 +61,13 @@ orders are placed.
 
 **Status (December 21, 2026):** the log holds 3 signals, all from before the
 current benchmark was introduced on November 4, 2026. The scanner has not
-logged a new one since.
+logged a new one since. Until December 21, 2026 it checked only home teams;
+it now checks whichever team is favored.
 
 ## Limitations
 
 - **Few live signals so far.** Three signals are too few to say whether the
   scanner makes money, and two of them were logged after the game had started.
-- **Only home favorites are checked.** The scanner looks at the home team's
-  market, so an underpriced away favorite is not logged.
 - **Games in progress are not filtered out.** The scan can include games that
   started in the last 12 hours, when prices reflect the score.
 - **The sportsbook benchmark is not the true probability.** The scanner

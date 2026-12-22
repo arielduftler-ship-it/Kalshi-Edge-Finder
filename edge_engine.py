@@ -95,12 +95,14 @@ def compute_signal_from_consensus(
     kalshi_yes_ask: int,
     kalshi_ticker: str,
     contracts: int = 100,
+    is_home: bool = True,
 ) -> Signal:
-    """Production path: `team` must be the home team, since Consensus.fair_home
-    is the home side's probability (the Kalshi market we match is the
-    home-team-wins contract)."""
+    """Production path. `team` can be either side: set is_home=False for the
+    away team, whose fair probability is 1 - Consensus.fair_home. The Kalshi
+    quotes must come from that same team's "wins" contract."""
+    fair_prob = consensus.fair_home if is_home else 1 - consensus.fair_home
     sig = compute_signal_from_fair(
-        game_label, team, consensus.fair_home, consensus.avg_overround,
+        game_label, team, fair_prob, consensus.avg_overround,
         kalshi_yes_bid, kalshi_yes_ask, kalshi_ticker, contracts,
     )
     sig.n_books = consensus.n_books

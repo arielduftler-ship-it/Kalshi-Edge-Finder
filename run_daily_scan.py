@@ -3,9 +3,9 @@ run_daily_scan.py
 
 Pulls live sportsbook odds + Kalshi market prices for NFL/NBA/NHL, and logs a
 row to data/scan_log.csv only for games that are actual underpriced-favorite
-signals (a home team that is a real favorite per the benchmark, priced by
-Kalshi below 50%, clearing a 1% net edge after fees/spread). Only the home
-team's market is checked, so away favorites are not logged. Every other matched game -- a
+signals (a real favorite per the benchmark, home or away, priced by Kalshi
+below 50%, clearing a 1% net edge after fees/spread). Each game is checked on
+its favored team's own Kalshi market. Every other matched game -- a
 correctly-priced favorite, an overpriced underdog, anything below threshold
 -- is evaluated but not written, so the log only ever contains bets worth
 looking at. Run this daily (see .github/workflows/daily_scan.yml).
@@ -128,9 +128,10 @@ def price_cents(market: dict, side: str) -> int:
     return int(market[side])
 
 
-def match_kalshi_market(home_team: str, away_team: str, sport: str, game_date, markets: list):
-    """Matches a specific game (home_team vs away_team, on game_date) to its
-    Kalshi 'home team wins' market.
+def match_kalshi_market(team: str, opponent: str, sport: str, game_date, markets: list):
+    """Matches a specific game (team vs opponent, on game_date) to Kalshi's
+    '`team` wins' market. Works for either side: pass the home or away team
+    first, whichever one's contract you want.
 
     History of bugs found in this function, all confirmed against real data:
 
@@ -175,20 +176,20 @@ def match_kalshi_market(home_team: str, away_team: str, sport: str, game_date, m
 
     Returns (market, date_verified: bool) -- market is None if no match at all.
     """
-    home_alias = team_aliases.lookup(sport, home_team)
-    away_alias = team_aliases.lookup(sport, away_team)
+    team_alias = team_aliases.lookup(sport, team)
+    opp_alias = team_aliases.lookup(sport, opponent)
 
-    if home_alias and away_alias:
-        home_abbr, home_nick = home_alias
-        away_abbr, _ = away_alias
-        pair_variants = (away_abbr + home_abbr, home_abbr + away_abbr)
+    if team_alias and opp_alias:
+        team_abbr, _ = team_alias
+        opp_abbr, _ = opp_alias
+        pair_variants = (opp_abbr + team_abbr, team_abbr + opp_abbr)
         for m in markets:
             parts = m.get("ticker", "").split("-")
             if len(parts) < 3:
                 continue
             suffix = parts[-1].upper()
             event_segment = parts[-2].upper()
-            if suffix != home_abbr:
+            if suffix != team_abbr:
                 continue
             for pair in pair_variants:
                 idx = event_segment.find(pair)
@@ -207,10 +208,10 @@ def match_kalshi_market(home_team: str, away_team: str, sport: str, game_date, m
     # One or both teams missing from team_aliases.py -- old, fragile
     # last-word heuristic, kept only as a last resort. Loudly flagged so a
     # silent/unreliable match is never invisible.
-    missing = home_team if not home_alias else away_team
+    missing = team if not team_alias else opponent
     print(f"WARNING: '{missing}' not in team_aliases.py -- matching on a fragile "
           f"last-word nickname instead of a verified abbreviation. Add this team to team_aliases.py.")
-    target_nickname = normalize(home_team.split()[-1])
+    target_nickname = normalize(team.split()[-1])
     for m in markets:
         subtitle = normalize(m.get("subtitle") or m.get("yes_sub_title") or "")
         if target_nickname and target_nickname in subtitle:
@@ -221,15 +222,22 @@ def match_kalshi_market(home_team: str, away_team: str, sport: str, game_date, m
 DEBUG_PATH = Path(__file__).parent / "data" / "last_run_debug.txt"
 
 
-def load_logged_tickers() -> set:
-    """Kalshi tickers already in scan_log.csv. Each game is logged only ONCE,
+def event_of(ticker: str) -> str:
+    """The game part of a market ticker: 'KXNBAGAME-26OCT20BOSDET-DET' ->
+    'KXNBAGAME-26OCT20BOSDET'. Both teams' markets share it."""
+    return ticker.rsplit("-", 1)[0]
+
+
+def load_logged_events() -> set:
+    """Kalshi games (event tickers) already in scan_log.csv. Each game is logged only ONCE,
     at its first signal: a game that keeps showing a gap on later scans is
     still one bet, not several. Without this, a game scanned on two days
-    would count as two separate trades in paper trading."""
+    would count as two separate trades in paper trading. Tracked by game, not
+    by team, in case the favorite flips between two scans."""
     if not LOG_PATH.exists():
         return set()
     with open(LOG_PATH, newline="") as f:
-        return {r.get("kalshi_ticker", "") for r in csv.DictReader(f)} - {""}
+        return {event_of(r.get("kalshi_ticker", "")) for r in csv.DictReader(f)} - {""}
 
 
 def upgrade_log_header():
@@ -258,7 +266,7 @@ def run_scan():
 
     LOG_PATH.parent.mkdir(exist_ok=True)
     upgrade_log_header()
-    logged_tickers = load_logged_tickers()
+    logged_events = load_logged_events()
     file_exists = LOG_PATH.exists()
 
     rows_written = 0
@@ -331,7 +339,12 @@ def run_scan():
                     counts["no_sharp_benchmark"] += 1
                     continue
 
-                market, date_verified = match_kalshi_market(home, away, sport, game_date, all_markets)
+                # Only a favorite can be a signal, so check the favored team's
+                # own Kalshi market, whether that team is home or away.
+                home_favored = consensus.fair_home >= 0.5
+                fav, dog = (home, away) if home_favored else (away, home)
+
+                market, date_verified = match_kalshi_market(fav, dog, sport, game_date, all_markets)
                 if not market:
                     counts["no_market_matched"] += 1
                     continue  # no open Kalshi market for this specific matchup right now
@@ -340,9 +353,9 @@ def run_scan():
 
                 try:
                     sig = compute_signal_from_consensus(
-                        game_label=f"{away} @ {home}", team=home, consensus=consensus,
+                        game_label=f"{away} @ {home}", team=fav, consensus=consensus,
                         kalshi_yes_bid=price_cents(market, "yes_bid"), kalshi_yes_ask=price_cents(market, "yes_ask"),
-                        kalshi_ticker=market["ticker"],
+                        kalshi_ticker=market["ticker"], is_home=home_favored,
                     )
                 except Exception as e:
                     debug_lines.append(f"[{sport}] signal calc failed for {home} vs {away}: {e}")
@@ -357,13 +370,13 @@ def run_scan():
                     counts["matched_not_signal"] += 1
                     if len(near_misses) < 8:
                         near_misses.append(
-                            f"    {sig.game_label:35s} fair={sig.book_fair_prob:.3f} "
+                            f"    {sig.game_label:35s} favorite={sig.team} fair={sig.book_fair_prob:.3f} "
                             f"kalshi={sig.kalshi_price:.3f} net_edge={sig.net_edge:+.3f} "
                             f"books={sig.n_books} (sharp={sig.n_sharp}, {sig.sharp_share:.0%} of weight)"
                         )
                     continue
 
-                if sig.kalshi_ticker in logged_tickers:
+                if event_of(sig.kalshi_ticker) in logged_events:
                     # Still a signal, but this game was already logged on an
                     # earlier scan -- don't count the same bet twice.
                     counts["already_logged"] += 1
@@ -387,7 +400,7 @@ def run_scan():
                     "sharp_share": round(sig.sharp_share, 3),
                     "books_used": sig.books_used,
                 })
-                logged_tickers.add(sig.kalshi_ticker)
+                logged_events.add(event_of(sig.kalshi_ticker))
                 rows_written += 1
                 counts["signals"] += 1
                 game_date_str = game_date.strftime("%Y-%m-%d") if game_date else "date unknown"

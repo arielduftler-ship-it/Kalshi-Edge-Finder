@@ -2,10 +2,9 @@
 backfill_outcomes.py
 
 Fills in the 'outcome' column of data/scan_log.csv using ESPN's public
-scoreboard API. 'outcome' = 'yes' if the logged team (always the home team —
-see match_kalshi_market in run_daily_scan.py) won, 'no' if they lost, left
-blank if the game hasn't finished yet. This matches Kalshi's own YES = home
-team wins convention used when the signal was originally computed.
+scoreboard API. 'outcome' = 'yes' if the logged team (the favorite, home or
+away) won, 'no' if they lost, left blank if the game hasn't finished yet.
+This matches the logged Kalshi contract, where YES = that team wins.
 
 Uses team_aliases.py for matching rather than a bare last-word nickname
 (see run_daily_scan.py's match_kalshi_market docstring for why the naive
@@ -56,8 +55,6 @@ def find_result(espn: ESPNClient, sport: str, date_str: str, team_name: str):
             if _team_matches(team_name, sport, g["home_team"]):
                 return "yes" if g["home_won"] else "no"
             if _team_matches(team_name, sport, g["away_team"]):
-                # we only ever log the HOME team as 'team' — this branch is a
-                # safety net in case that assumption ever changes.
                 return "yes" if g["away_won"] else "no"
     return None
 
