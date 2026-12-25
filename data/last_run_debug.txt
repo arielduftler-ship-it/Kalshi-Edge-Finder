@@ -1,15 +1,18 @@
-Run at 2026-12-24T19:25:24.960940+00:00
-[nfl] Odds API credits: 70 used, 430 remaining this month
-[nfl] 32 games from book (0 already started, 30 outside the 1-day window, skipped), 32 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 2 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
-[nfl] books quoting in-window games: draftkings(soft)=2, fanduel(soft)=2, betmgm(soft)=2, smarkets(exchange)=2, lowvig(sharp)=2, betonlineag(sharp)=2, novig(exchange)=2, prophetx(exchange)=2, matchbook(exchange)=2, betfair_ex_eu(exchange)=2
+Run at 2026-12-25T19:13:33.958199+00:00
+[nfl] Odds API credits: 73 used, 427 remaining this month
+[nfl] 29 games from book (1 already started, 26 outside the 1-day window, skipped), 31 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 2 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+[nfl] books quoting in-window games: draftkings(soft)=2, fanduel(soft)=2, smarkets(exchange)=2, betmgm(soft)=2, betonlineag(sharp)=2, lowvig(sharp)=2, novig(exchange)=2, prophetx(exchange)=2, matchbook(exchange)=2, betfair_ex_eu(exchange)=2
 [nfl] sample of matched-but-not-signal games (favorite must have kalshi<0.5):
-    Houston Texans @ Philadelphia Eagles favorite=Houston Texans fair=0.808 kalshi=0.725 net_edge=+0.064 books=10 (sharp=7, 96% of weight)
-    Green Bay Packers @ Chicago Bears   favorite=Chicago Bears fair=0.681 kalshi=0.625 net_edge=+0.034 books=10 (sharp=7, 96% of weight)
-[nba] Odds API credits: 71 used, 429 remaining this month
-[nba] 5 games from book (0 already started, 4 outside the 1-day window, skipped), 26 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 1 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
-[nba] books quoting in-window games: fanduel(soft)=1, draftkings(soft)=1, betmgm(soft)=1, betonlineag(sharp)=1, lowvig(sharp)=1, novig(exchange)=1, betfair_ex_eu(exchange)=1, smarkets(exchange)=1, prophetx(exchange)=1, matchbook(exchange)=1
+    Buffalo Bills @ Denver Broncos      favorite=Buffalo Bills fair=0.643 kalshi=0.625 net_edge=-0.004 books=10 (sharp=7, 96% of weight)
+    Los Angeles Rams @ Seattle Seahawks favorite=Seattle Seahawks fair=0.701 kalshi=0.645 net_edge=+0.035 books=10 (sharp=7, 96% of weight)
+[nba] Odds API credits: 74 used, 426 remaining this month
+[nba] 5 games from book (1 already started, 0 outside the 1-day window, skipped), 31 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 4 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+[nba] books quoting in-window games: fanduel(soft)=4, draftkings(soft)=4, betmgm(soft)=4, betonlineag(sharp)=4, lowvig(sharp)=4, novig(exchange)=4, betfair_ex_eu(exchange)=4, smarkets(exchange)=4, prophetx(exchange)=4, matchbook(exchange)=4
 [nba] sample of matched-but-not-signal games (favorite must have kalshi<0.5):
-    San Antonio Spurs @ New York Knicks favorite=San Antonio Spurs fair=0.702 kalshi=0.645 net_edge=+0.036 books=10 (sharp=7, 96% of weight)
-[nhl] Odds API credits: 72 used, 428 remaining this month
-[nhl] 11 games from book (0 already started, 11 outside the 1-day window, skipped), 41 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 0 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+    Miami Heat @ Boston Celtics         favorite=Boston Celtics fair=0.742 kalshi=0.675 net_edge=+0.047 books=10 (sharp=7, 96% of weight)
+    Philadelphia 76ers @ Los Angeles Lakers favorite=Los Angeles Lakers fair=0.527 kalshi=0.525 net_edge=-0.021 books=10 (sharp=7, 96% of weight)
+    Oklahoma City Thunder @ Minnesota Timberwolves favorite=Minnesota Timberwolves fair=0.675 kalshi=0.625 net_edge=+0.029 books=10 (sharp=7, 96% of weight)
+    Denver Nuggets @ Golden State Warriors favorite=Denver Nuggets fair=0.680 kalshi=0.635 net_edge=+0.023 books=10 (sharp=7, 96% of weight)
+[nhl] Odds API credits: 75 used, 425 remaining this month
+[nhl] 11 games from book (0 already started, 11 outside the 1-day window, skipped), 49 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 0 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
 Scan complete: 0 signal row(s) written to /home/runner/work/Kalshi-Edge-Finder/Kalshi-Edge-Finder/data/scan_log.csv
