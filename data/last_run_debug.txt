@@ -1,25 +1,28 @@
-Run at 2026-12-28T23:12:47.100582+00:00
-[nfl] Odds API credits: 82 used, 418 remaining this month
-[nfl] 17 games from book (0 already started, 16 outside the 1-day window, skipped), 17 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 1 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
-[nfl] books quoting in-window games: draftkings(soft)=1, fanduel(soft)=1, smarkets(exchange)=1, betonlineag(sharp)=1, lowvig(sharp)=1, novig(exchange)=1, prophetx(exchange)=1, betmgm(soft)=1, betfair_ex_eu(exchange)=1
-[nfl] sample of matched-but-not-signal games (favorite must have kalshi<0.5):
-    New York Giants @ Detroit Lions     favorite=Detroit Lions fair=0.827 kalshi=0.735 net_edge=+0.073 books=9 (sharp=6, 96% of weight)
-[nba] Odds API credits: 83 used, 417 remaining this month
-[nba] 6 games from book (0 already started, 2 outside the 1-day window, skipped), 32 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 4 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
-[nba] books quoting in-window games: fanduel(soft)=4, lowvig(sharp)=4, novig(exchange)=4, prophetx(exchange)=4, betonlineag(sharp)=4, matchbook(exchange)=4, draftkings(soft)=4, smarkets(exchange)=4, betmgm(soft)=4, betfair_ex_eu(exchange)=4
+Run at 2026-12-29T20:38:56.383085+00:00
+[nfl] Odds API credits: 85 used, 415 remaining this month
+[nfl] 16 games from book (0 already started, 16 outside the 1-day window, skipped), 16 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 0 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+[nba] Odds API credits: 86 used, 414 remaining this month
+[nba] 9 games from book (0 already started, 0 outside the 1-day window, skipped), 37 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 9 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+[nba] books quoting in-window games: fanduel(soft)=9, betfair_ex_eu(exchange)=9, lowvig(sharp)=9, novig(exchange)=9, betonlineag(sharp)=9, smarkets(exchange)=9, draftkings(soft)=9, betmgm(soft)=9, matchbook(exchange)=9, prophetx(exchange)=9
 [nba] sample of matched-but-not-signal games (favorite must have kalshi<0.5):
-    New Orleans Pelicans @ Toronto Raptors favorite=Toronto Raptors fair=0.677 kalshi=0.625 net_edge=+0.030 books=10 (sharp=7, 96% of weight)
-    Cleveland Cavaliers @ Boston Celtics favorite=Boston Celtics fair=0.859 kalshi=0.775 net_edge=+0.067 books=10 (sharp=7, 96% of weight)
-    Golden State Warriors @ Phoenix Suns favorite=Phoenix Suns fair=0.848 kalshi=0.765 net_edge=+0.065 books=10 (sharp=7, 96% of weight)
-    Minnesota Timberwolves @ Denver Nuggets favorite=Denver Nuggets fair=0.743 kalshi=0.675 net_edge=+0.047 books=10 (sharp=7, 96% of weight)
-[nhl] Odds API credits: 84 used, 416 remaining this month
-[nhl] 17 games from book (0 already started, 11 outside the 1-day window, skipped), 54 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 6 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
-[nhl] books quoting in-window games: draftkings(soft)=6, novig(exchange)=6, smarkets(exchange)=6, betmgm(soft)=6, lowvig(sharp)=6, betonlineag(sharp)=6, fanduel(soft)=6, matchbook(exchange)=6, prophetx(exchange)=6
+    Chicago Bulls @ Atlanta Hawks       favorite=Atlanta Hawks fair=0.721 kalshi=0.655 net_edge=+0.045 books=10 (sharp=7, 96% of weight)
+    Orlando Magic @ Charlotte Hornets   favorite=Charlotte Hornets fair=0.518 kalshi=0.515 net_edge=-0.020 books=10 (sharp=7, 96% of weight)
+    Los Angeles Clippers @ Indiana Pacers favorite=Indiana Pacers fair=0.851 kalshi=0.765 net_edge=+0.069 books=10 (sharp=7, 96% of weight)
+    Miami Heat @ Dallas Mavericks       favorite=Miami Heat fair=0.549 kalshi=0.545 net_edge=-0.018 books=10 (sharp=7, 96% of weight)
+    San Antonio Spurs @ Memphis Grizzlies favorite=San Antonio Spurs fair=0.667 kalshi=0.625 net_edge=+0.021 books=10 (sharp=7, 96% of weight)
+    Milwaukee Bucks @ Oklahoma City Thunder favorite=Oklahoma City Thunder fair=0.927 kalshi=0.845 net_edge=+0.068 books=10 (sharp=7, 96% of weight)
+    Brooklyn Nets @ Portland Trail Blazers favorite=Portland Trail Blazers fair=0.850 kalshi=0.765 net_edge=+0.068 books=10 (sharp=7, 96% of weight)
+    Philadelphia 76ers @ Sacramento Kings favorite=Philadelphia 76ers fair=0.861 kalshi=0.785 net_edge=+0.060 books=10 (sharp=7, 96% of weight)
+[nhl] Odds API credits: 87 used, 413 remaining this month
+[nhl] 16 games from book (0 already started, 5 outside the 1-day window, skipped), 55 Kalshi events open, 0 skipped (no exchange/sharp book quoted them), 0 had no matching Kalshi event, 0 matched but date unverified (ticker date didn't parse), 11 matched but weren't underpriced-favorite signals, 0 were signals already logged on an earlier scan, 0 signals.
+[nhl] books quoting in-window games: draftkings(soft)=11, novig(exchange)=11, smarkets(exchange)=11, betmgm(soft)=11, fanduel(soft)=11, matchbook(exchange)=11, prophetx(exchange)=11, betonlineag(sharp)=11, lowvig(sharp)=11
 [nhl] sample of matched-but-not-signal games (favorite must have kalshi<0.5):
-    Detroit Red Wings @ Buffalo Sabres  favorite=Buffalo Sabres fair=0.545 kalshi=0.535 net_edge=-0.012 books=9 (sharp=6, 96% of weight)
-    Tampa Bay Lightning @ Carolina Hurricanes favorite=Carolina Hurricanes fair=0.751 kalshi=0.685 net_edge=+0.046 books=9 (sharp=6, 96% of weight)
-    Edmonton Oilers @ Washington Capitals favorite=Washington Capitals fair=0.650 kalshi=0.605 net_edge=+0.023 books=9 (sharp=6, 96% of weight)
-    Nashville Predators @ Florida Panthers favorite=Florida Panthers fair=0.659 kalshi=0.615 net_edge=+0.023 books=9 (sharp=6, 96% of weight)
-    San Jose Sharks @ Winnipeg Jets     favorite=Winnipeg Jets fair=0.590 kalshi=0.565 net_edge=+0.003 books=9 (sharp=6, 96% of weight)
-    Los Angeles Kings @ Vancouver Canucks favorite=Los Angeles Kings fair=0.755 kalshi=0.685 net_edge=+0.050 books=9 (sharp=6, 96% of weight)
+    Carolina Hurricanes @ Pittsburgh Penguins favorite=Carolina Hurricanes fair=0.736 kalshi=0.675 net_edge=+0.041 books=9 (sharp=6, 96% of weight)
+    Columbus Blue Jackets @ Montréal Canadiens favorite=Montréal Canadiens fair=0.564 kalshi=0.545 net_edge=-0.003 books=9 (sharp=6, 96% of weight)
+    Dallas Stars @ Ottawa Senators      favorite=Ottawa Senators fair=0.631 kalshi=0.595 net_edge=+0.014 books=9 (sharp=6, 96% of weight)
+    Detroit Red Wings @ New York Rangers favorite=New York Rangers fair=0.631 kalshi=0.595 net_edge=+0.014 books=9 (sharp=6, 96% of weight)
+    Nashville Predators @ Tampa Bay Lightning favorite=Tampa Bay Lightning fair=0.529 kalshi=0.515 net_edge=-0.009 books=9 (sharp=6, 96% of weight)
+    San Jose Sharks @ Calgary Flames    favorite=Calgary Flames fair=0.570 kalshi=0.545 net_edge=+0.002 books=9 (sharp=6, 96% of weight)
+    Vegas Golden Knights @ Chicago Blackhawks favorite=Vegas Golden Knights fair=0.651 kalshi=0.615 net_edge=+0.015 books=9 (sharp=6, 96% of weight)
+    St Louis Blues @ Colorado Avalanche favorite=Colorado Avalanche fair=0.720 kalshi=0.655 net_edge=+0.045 books=9 (sharp=6, 96% of weight)
 Scan complete: 0 signal row(s) written to /home/runner/work/Kalshi-Edge-Finder/Kalshi-Edge-Finder/data/scan_log.csv
